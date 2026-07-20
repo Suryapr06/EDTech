@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHCL HRMS — Employee Management · Oracle APEX Prototype (Interactive)</title>
+<style>
+:root{
+  --hdr:#312d2a; --hdr-txt:#fcfbfa; --accent:#c74634; --accent-dk:#a93a2a;
+  --blue:#1f5f8b; --ink:#161513; --mut:#665f5b; --line:#d9d4d0; --line-soft:#e8e4e1;
+  --bg:#f5f3f1; --card:#ffffff; --head-bg:#faf9f8; --ok:#3a7d44; --warn:#b7791f; --bad:#b3362a;
+  --man:#fffbea;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font:13px/1.45 "Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--ink);background:var(--bg);display:flex;flex-direction:column}
+
+/* ---------- App header ---------- */
+.apphdr{height:48px;background:var(--hdr);color:var(--hdr-txt);display:flex;align-items:center;gap:14px;padding:0 16px;flex-shrink:0}
+.apphdr .logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px}
+.logo .mark{width:26px;height:26px;border-radius:5px;background:var(--accent);display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+.apphdr .appid{font-size:11px;color:#c9c1bc;border:1px solid #57504b;border-radius:3px;padding:1px 7px}
+.apphdr .grow{flex:1}
+.apphdr .usr{font-size:12px;color:#e6e1dd;display:flex;align-items:center;gap:8px}
+.usr .av{width:26px;height:26px;border-radius:50%;background:#57504b;display:grid;place-items:center;font-size:11px;font-weight:700}
+
+/* ---------- Layout ---------- */
+.wrap{flex:1;display:flex;min-height:0}
+aside{width:256px;background:#fbfaf9;border-right:1px solid var(--line);overflow-y:auto;flex-shrink:0;padding:10px 0 24px}
+.navgrp{margin-top:12px}
+.navgrp h4{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--mut);padding:4px 16px 5px}
+.navgrp a{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:7px 14px 7px 16px;color:#3d3835;text-decoration:none;border-left:3px solid transparent;cursor:pointer}
+.navgrp a:hover{background:#f1edea}
+.navgrp a.on{background:#f6ece9;border-left-color:var(--accent);color:var(--ink);font-weight:600}
+.navgrp a .cd{font-size:10px;color:#9b938d;font-family:Consolas,monospace;white-space:nowrap}
+main{flex:1;overflow-y:auto;padding:18px 22px 60px}
+
+/* ---------- Page header ---------- */
+.crumb{font-size:11.5px;color:var(--mut);margin-bottom:8px}
+.crumb b{color:var(--ink);font-weight:600}
+.pghd{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.pghd h1{font-size:21px;font-weight:600}
+.pghd .tags{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+.tag{font-size:10.5px;font-family:Consolas,monospace;background:#efe9e6;border:1px solid var(--line);border-radius:3px;padding:1px 7px;color:#5c5450}
+.pghd .grow{flex:1}
+.btnrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* ---------- Buttons ---------- */
+.btn{font:12.5px/1 "Segoe UI",sans-serif;padding:7px 14px;border-radius:4px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.btn:hover{background:#f6f4f2}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.pri:hover{background:#174a6e}
+.btn.hot{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.hot:hover{background:var(--accent-dk)}
+.btn.dng{background:#fff;border-color:var(--bad);color:var(--bad);font-weight:600}
+.btn.sm{padding:5px 10px;font-size:11.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.xs{padding:3px 8px;font-size:10.5px;border-radius:3px}
+
+/* ---------- Employee context bar ---------- */
+.empctx{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:4px;padding:10px 14px;margin-bottom:6px;flex-wrap:wrap}
+.empctx.leftorg{background:#faf1ec;border-left-color:var(--warn)}
+.empctx .who{display:flex;align-items:center;gap:10px}
+.empctx .av{width:34px;height:34px;border-radius:50%;background:#efe4e1;color:var(--accent);font-weight:700;display:grid;place-items:center;font-size:12px}
+.empctx .nm{font-weight:700;font-size:14px}
+.empctx .nm small{display:block;font-weight:600;color:var(--mut);font-size:11px}
+.empctx .kv{font-size:10.5px;color:var(--mut)}
+.empctx .kv b{display:block;color:var(--ink);font-size:12px;font-weight:700}
+.empctx .grow{flex:1}
+.pill{font-size:10.5px;font-weight:700;border-radius:10px;padding:2px 9px;white-space:nowrap}
+.pill.ok{background:#e3efe5;color:var(--ok)}
+.pill.off{background:#f4e5e3;color:var(--bad)}
+.pill.wn{background:#f7ecd9;color:var(--warn)}
+.leftbanner{background:#f7ecd9;border:1px solid #e3cba0;color:#7a5a1c;border-radius:4px;padding:8px 12px;font-size:12px;font-weight:600;margin-bottom:14px}
+.ctxspace{height:8px}
+
+/* ---------- Cards / regions ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:5px;margin-bottom:16px;overflow:hidden}
+.card>.ch{display:flex;align-items:center;gap:8px;padding:9px 14px;background:var(--head-bg);border-bottom:1px solid var(--line-soft);font-size:13px;font-weight:600;flex-wrap:wrap}
+.card>.ch .grow{flex:1}
+.card>.cb{padding:14px}
+.rnote{font-size:11.5px;color:var(--mut);padding:8px 14px;border-top:1px dashed var(--line-soft);background:#fdfcfb}
+.rnote b{color:#5c5450}
+
+/* ---------- Form grid ---------- */
+.frm{display:grid;grid-template-columns:repeat(12,1fr);gap:12px 16px}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-size:11px;font-weight:600;color:#57504b}
+.req{color:var(--bad);margin-left:2px}
+.fld input[type=text],.fld select,.fld textarea{font:12.5px "Segoe UI",sans-serif;padding:6px 8px;border:1px solid #c4bdb8;border-radius:3px;background:#fff;color:var(--ink);width:100%}
+.fld.man input[type=text],.fld.man select,.fld.man textarea{background:var(--man)}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:2px solid #b9d4e8;border-color:var(--blue)}
+.fld input[readonly]{background:#f4f2f0 !important;color:#6b645f}
+.fld .ro{padding:6px 2px;font-size:12.5px;font-weight:600;border-bottom:1px dotted var(--line)}
+.s2{grid-column:span 2}.s3{grid-column:span 3}.s4{grid-column:span 4}.s5{grid-column:span 5}
+.s6{grid-column:span 6}.s8{grid-column:span 8}.s9{grid-column:span 9}.s12{grid-column:span 12}
+.rg{display:flex;border:1px solid #c4bdb8;border-radius:3px;overflow:hidden;width:max-content}
+.rg label{padding:6px 12px;font-size:12px;cursor:pointer;border-right:1px solid #dcd6d1;background:#fff;user-select:none}
+.rg label:last-child{border-right:0}
+.rg label.sel{background:var(--blue);color:#fff;font-weight:600}
+.sw{display:inline-flex;width:36px;height:19px;border-radius:10px;background:#c4bdb8;position:relative;cursor:pointer;flex-shrink:0}
+.sw .knob{position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--ok)}
+.sw.on .knob{left:19px}
+.ck{display:flex;align-items:center;gap:7px;font-size:12.5px;cursor:pointer;padding:6px 0;user-select:none}
+.ck input{width:15px;height:15px;accent-color:var(--blue)}
+
+/* ---------- Interactive Grid / Report ---------- */
+.igbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line-soft);background:#fff;flex-wrap:wrap}
+.igsearch{display:flex;align-items:center;gap:6px;border:1px solid #c4bdb8;border-radius:3px;padding:4px 8px;color:var(--mut);background:#fff;min-width:200px}
+.igsearch input{border:0;outline:0;font:12.5px "Segoe UI";width:100%}
+.sep{width:1px;height:20px;background:var(--line)}
+.tblwrap{overflow-x:auto}
+table.ig{border-collapse:collapse;width:100%;font-size:12.5px;min-width:640px}
+table.ig th{background:var(--head-bg);border-bottom:1px solid var(--line);border-right:1px solid var(--line-soft);padding:5px 8px;text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:#5c5450;white-space:nowrap}
+table.ig td{border-bottom:1px solid var(--line-soft);border-right:1px solid #f0edeb;padding:4px 8px;white-space:nowrap;background:#fff;vertical-align:middle}
+table.ig tr:hover td{background:#faf7f5}
+table.ig tr.closedrow td{background:#f6f1ee;color:#8a7f78;font-style:italic}
+table.ig tr.editing td{background:#fdf8ef}
+table.ig td.num,table.ig th.num{text-align:right;font-variant-numeric:tabular-nums}
+table.ig .lnk{color:var(--blue);text-decoration:underline;cursor:pointer;font-weight:600}
+table.ig td input{font:12px "Segoe UI";padding:4px 6px;border:1px solid #c4bdb8;border-radius:3px;width:110px;background:var(--man)}
+.rowact{display:flex;gap:4px}
+.rowact button{border:1px solid var(--line);background:#fff;border-radius:3px;width:24px;height:24px;cursor:pointer;font-size:12px;line-height:1}
+.rowact button:hover{background:#f2eeeb}
+.pgft{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;font-size:11.5px;color:var(--mut);background:#fdfcfb}
+
+/* ---------- Tabs ---------- */
+.tabbar{display:flex;border-bottom:2px solid var(--line);margin-bottom:14px;flex-wrap:wrap}
+.tabbar button{font:12.5px "Segoe UI",sans-serif;padding:9px 12px;border:0;background:none;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-2px;font-weight:600;white-space:nowrap}
+.tabbar button:hover{color:var(--ink)}
+.tabbar button.on{color:var(--accent);border-bottom-color:var(--accent)}
+.tabpane{display:none}
+.tabpane.on{display:block}
+
+/* ---------- Checklist ---------- */
+.ckl{display:flex;flex-direction:column}
+.ckl .ci{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px dashed var(--line-soft)}
+.ckl .ci:last-child{border-bottom:0}
+.ci .box{width:17px;height:17px;border:1.5px solid #b0a8a2;border-radius:3px;display:grid;place-items:center;font-size:11px;color:#fff;flex-shrink:0}
+.ci.done .box{background:var(--ok);border-color:var(--ok)}
+.ci .t{flex:1}
+.ci .t small{display:block;color:var(--mut);font-size:11px}
+
+/* ---------- Spec drawer ---------- */
+details.spec{border:1px dashed #b9aea7;border-radius:5px;background:#fbf7f4;margin-top:4px}
+details.spec summary{cursor:pointer;padding:9px 14px;font-size:12px;font-weight:700;color:#7a4335;list-style:none}
+details.spec summary::before{content:"\2699 "}
+details.spec[open] summary{border-bottom:1px dashed #d8ccc4}
+.specgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px 22px;padding:12px 16px 16px}
+.specgrid h5{font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:#8a6f63;margin-bottom:4px}
+.specgrid p{font-size:12px;font-family:Consolas,monospace;color:#4a3f39}
+.specgrid ul{margin-left:16px;font-size:12px;color:#4a3f39}
+.specgrid li{margin-bottom:3px}
+.specgrid code{font-family:Consolas,monospace;background:#f1e7e0;border-radius:3px;padding:0 4px;font-size:11.5px}
+
+/* ---------- Toast ---------- */
+#toasts{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:2000}
+.toast{background:#2c2724;color:#f5f2f0;border-radius:5px;padding:10px 16px;font-size:12.5px;box-shadow:0 6px 18px rgba(0,0,0,.25);border-left:4px solid var(--ok);animation:tin .2s ease;max-width:420px}
+.toast.err{border-left-color:var(--bad)}
+.toast.info{border-left-color:var(--blue)}
+.toast.warn{border-left-color:var(--warn)}
+@keyframes tin{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- Modal ---------- */
+#ovl{position:fixed;inset:0;background:rgba(30,25,22,.45);display:none;align-items:flex-start;justify-content:center;z-index:1500;padding:5vh 16px;overflow-y:auto}
+#ovl.on{display:flex}
+.mdl{background:#fff;border-radius:7px;width:100%;max-width:820px;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:min .18s ease;margin-bottom:5vh}
+.mdl.narrow{max-width:520px}
+@keyframes min{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
+.mdl .mh{display:flex;align-items:center;padding:13px 18px;border-bottom:1px solid var(--line);font-size:15px;font-weight:700}
+.mdl .mh .x{margin-left:auto;border:0;background:none;font-size:18px;cursor:pointer;color:var(--mut)}
+.mdl .mb{padding:16px 18px;max-height:62vh;overflow-y:auto}
+.mdl .mf{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--line);background:var(--head-bg);border-radius:0 0 7px 7px}
+
+/* ---------- Report preview ---------- */
+.rpt{border:1px solid var(--line);background:#fff;padding:22px 26px;font-size:12px;font-family:Georgia,"Times New Roman",serif;color:#222}
+.rpt .rh{text-align:center;margin-bottom:14px}
+.rpt .rh h3{font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+.rpt .rh p{font-size:11px;color:#555}
+.rpt h4{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid #999;margin:12px 0 6px;padding-bottom:2px}
+.rpt .kv{display:grid;grid-template-columns:240px 1fr;gap:3px 12px;font-size:12px}
+.rpt .kv span{color:#555}
+.rpt .kv b{font-weight:600;border-bottom:1px dotted #bbb}
+.rpt table{border-collapse:collapse;width:100%;margin-top:4px;font-size:11.5px}
+.rpt table th,.rpt table td{border:1px solid #999;padding:4px 7px;text-align:left}
+.rpt .sig{display:flex;justify-content:space-between;margin-top:22px;font-size:11.5px}
+.rpt .sig div{border-top:1px solid #333;padding-top:4px;width:220px;text-align:center}
+
+@media (max-width:900px){
+  aside{display:none}
+  .frm{grid-template-columns:repeat(6,1fr)}
+  .s8,.s9,.s12{grid-column:span 6}
+}
+</style>
+</head>
+<body>
+
+<header class="apphdr">
+  <div class="logo"><span class="mark">CH</span> CHCL HRMS · Employee Management</div>
+  <span class="appid">Oracle APEX 24.2 · Interactive Prototype</span>
+  <div class="grow"></div>
+  <div class="usr"><span>SURYA.M</span><span class="av">SM</span></div>
+</header>
+
+<div class="wrap">
+  <aside id="nav"></aside>
+  <main id="main"></main>
+</div>
+
+<div id="toasts"></div>
+<div id="ovl"><div class="mdl" id="mdlbox"></div></div>
+
+<script>
+/* ============================================================
+   ENGINE — helpers, toast, modal, interactive grid, hooks
+   ============================================================ */
+function esc(s){return String(s==null?'':s);}
+function $(q,el){return (el||document).querySelector(q);}
+function $$(q,el){return Array.from((el||document).querySelectorAll(q));}
+
+/* ---------- toast ---------- */
+function toast(msg,type){
+  const t=document.createElement('div');
+  t.className='toast '+(type||'');
+  t.innerHTML=msg;
+  $('#toasts').appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),300);},3400);
+}
+
+/* ---------- modal ---------- */
+function modal(title,bodyHtml,btns,narrow){
+  const box=$('#mdlbox');
+  box.className='mdl'+(narrow?' narrow':'');
+  box.innerHTML='<div class="mh">'+esc(title)+'<button class="x" onclick="closeModal()">&times;</button></div>'
+    +'<div class="mb">'+bodyHtml+'</div>'
+    +'<div class="mf">'+(btns||[{t:'Close',cls:''}]).map((b,i)=>'<button class="btn '+(b.cls||'')+'" data-mi="'+i+'">'+esc(b.t)+'</button>').join('')+'</div>';
+  box._btns=btns||[{t:'Close'}];
+  $$('.mf .btn',box).forEach(bt=>bt.addEventListener('click',()=>{
+    const b=box._btns[+bt.dataset.mi];
+    if(b.fn){b.fn();} else closeModal();
+  }));
+  $('#ovl').classList.add('on');
+}
+function closeModal(){$('#ovl').classList.remove('on');}
+function confirmDlg(msg,onYes){
+  modal('Confirmation','<p style="font-size:13px">'+msg+'</p>',
+    [{t:'Cancel'},{t:'Yes, proceed',cls:'hot',fn:()=>{closeModal();onYes();}}],true);
+}
+
+/* ---------- current employee ---------- */
+const EMPS=[
+ {no:'001245',name:'RAMSAMY Anjali Devi',nid:'A1509872416389',title:'Mrs',grade:'Payroll Officer (G07)',sector:'Corporate Services',dept:'Human Resources',sect:'Payroll',loc:'Head Office',joined:'03/02/2019',status:'Active',basic:'48,500.00',gross:'57,700.00',dob:'15/09/1987',age:38,addr:'23, Royal Road, Beau Bassin',ms:'Married'},
+ {no:'001312',name:'BEEHARRY Kavish',nid:'B0406913352741',title:'Mr',grade:'Accounts Supervisor (G08)',sector:'Corporate Services',dept:'Finance',sect:'Accounts',loc:'Head Office',joined:'17/06/2021',status:'Active',basic:'52,300.00',gross:'60,150.00',dob:'04/06/1991',age:35,addr:'8, Morc. St Jean, Quatre Bornes',ms:'Single'},
+ {no:'000987',name:'CHAN KWONG Mei Ling',nid:'C2811880194532',title:'Ms',grade:'Logistics Coordinator (G06)',sector:'Port Operations',dept:'Operations',sect:'Logistics',loc:'MCT',joined:'02/03/2015',status:'Active',basic:'41,900.00',gross:'49,300.00',dob:'28/11/1988',age:37,addr:'14, Ave des Manguiers, Port Louis',ms:'Married'},
+ {no:'000765',name:'JUGNAUTH Ravin Kumar',nid:'J1202855291648',title:'Mr',grade:'Logistics Officer (G05)',sector:'Port Operations',dept:'Operations',sect:'Logistics',loc:'MPT',joined:'12/05/2010',status:'Left Service',left:true,dateLeft:'31/10/2024',basic:'36,000.00',gross:'41,200.00',dob:'12/02/1985',age:41,addr:'3, Camp Levieux, Rose Hill',ms:'Married'}
+];
+let CUR=0, CURRENT_SCREEN=null;
+
+function initials(n){const p=n.split(' ');return (p[0][0]+(p[1]?p[1][0]:'')).toUpperCase();}
+
+function ctxBar(){
+  const e=EMPS[CUR];
+  let h='<div class="empctx'+(e.left?' leftorg':'')+'">'
+   +'<div class="who"><span class="av">'+initials(e.name)+'</span><div class="nm">'+e.name
+   +'<small>Emp Code '+e.no+' &middot; NID '+e.nid+'</small></div></div>'
+   +'<div class="kv">Grade<b>'+e.grade+'</b></div>'
+   +'<div class="kv">Sector<b>'+e.sector+'</b></div>'
+   +'<div class="kv">Department<b>'+e.dept+'</b></div>'
+   +'<div class="kv">Section<b>'+e.sect+'</b></div>'
+   +'<div class="kv">Location<b>'+e.loc+'</b></div>'
+   +'<div class="grow"></div><span class="pill '+(e.left?'wn':'ok')+'">'+e.status.toUpperCase()+'</span>'
+   +'<button class="btn sm" onclick="pickEmp()">Change Employee&hellip;</button></div>';
+  if(e.left) h+='<div class="leftbanner">&#9888; This employee has left the organization. Editing or deletion is not permitted. (View-Only mode &mdash; Date Left: '+e.dateLeft+')</div>';
+  else h+='<div class="ctxspace"></div>';
+  return h;
+}
+function pickEmp(){
+  const rows=EMPS.map((e,i)=>'<tr style="cursor:pointer" onclick="setEmp('+i+')"><td><span class="lnk">'+e.no+'</span></td><td>'+e.name+'</td><td>'+e.dept+'</td><td>'+e.loc+'</td><td>'+(e.left?'<span class="pill wn">LEFT SERVICE</span>':'<span class="pill ok">ACTIVE</span>')+'</td></tr>').join('');
+  modal('Select Employee','<div class="tblwrap"><table class="ig"><thead><tr><th>Emp Code</th><th>Name</th><th>Department</th><th>Location</th><th>Status</th></tr></thead><tbody>'+rows+'</tbody></table></div>',[{t:'Cancel'}]);
+}
+function setEmp(i){CUR=i;closeModal();show(CURRENT_SCREEN.id);toast('Employee context set to <b>'+EMPS[i].name+'</b>','info');}
+function goEmp(i,scr){CUR=i;show(scr);toast('Opened for <b>'+EMPS[i].name+'</b>'+(EMPS[i].left?' — view-only (employee has left the organization)':''),EMPS[i].left?'warn':'info');}
+
+/* ---------- guards ---------- */
+function editBlocked(){
+  const e=EMPS[CUR];
+  if(CURRENT_SCREEN && CURRENT_SCREEN.ctx && e.left){
+    toast('&#9888; '+(CURRENT_SCREEN.leftMsg||'This employee has left the organization. Editing or deletion is not permitted.'),'err');
+    return true;
+  }
+  return false;
+}
+
+/* ---------- field renderer ---------- */
+function fld(f){
+  const req=f.req?'<span class="req">*</span>':'';
+  const id=f.id?(' id="'+f.id+'"'):'';
+  let c='';
+  if(f.type==='select'){
+    const opts=(f.opts||[f.value]).map(o=>'<option'+(o===f.value?' selected':'')+'>'+esc(o)+'</option>').join('');
+    c='<select'+id+(f.ro?' disabled':'')+(f.chg?(' onchange="'+f.chg+'(this)"'):'')+'>'+opts+'</select>';
+  } else if(f.type==='textarea'){
+    c='<textarea'+id+' rows="'+(f.rows||2)+'">'+esc(f.value)+'</textarea>';
+  } else if(f.type==='switch'){
+    c='<label class="sw'+(f.on?' on':'')+'"'+id+'><span class="knob"></span></label>';
+  } else if(f.type==='check'){
+    c='<label class="ck"><input type="checkbox"'+id+(f.on?' checked':'')+(f.chg?(' onchange="'+f.chg+'(this)"'):'')+'> '+esc(f.cklabel||'Yes')+'</label>';
+  } else if(f.type==='radio'){
+    c='<div class="rg"'+id+'>'+f.opts.map(o=>'<label data-v="'+esc(o)+'" class="'+(o===f.value?'sel':'')+'"'+(f.chg?(' onclick="'+f.chg+'(this)"'):'')+'>'+esc(o)+'</label>').join('')+'</div>';
+  } else if(f.type==='ro'){
+    c='<div class="ro"'+id+'>'+esc(f.value||'&mdash;')+'</div>';
+  } else if(f.type==='file'){
+    c='<button class="btn sm"'+id+' onclick="toast(\'&#128206; File selected (demo) — allowed formats: PDF, JPG, PNG\',\'info\')">Browse&hellip;</button>';
+  } else {
+    c='<input type="text"'+id+' value="'+esc(f.value)+'"'+(f.ro?' readonly':'')+(f.inp?(' oninput="'+f.inp+'(this)"'):'')+'>';
+  }
+  return '<div class="fld s'+(f.span||3)+(f.req?' man':'')+'"><label>'+esc(f.label)+req+'</label>'+c+'</div>';
+}
+
+function formCard(r){
+  return '<div class="card"><div class="ch">'+esc(r.title)+(r.hbtns?('<div class="grow"></div>'+r.hbtns):'')+'</div><div class="cb"><div class="frm">'
+    + r.fields.map(fld).join('')+'</div></div>'
+    + (r.note?'<div class="rnote"><b>Note:</b> '+r.note+'</div>':'') + '</div>';
+}
+
+/* ---------- interactive grid ---------- */
+let GUID=0;
+function gridCard(r){
+  const uid='g'+(++GUID); r._uid=uid;
+  const ir=r.ir===true;
+  const acts=r.rowActions!==false && !ir;
+  let bar='';
+  if(ir){
+    bar='<div class="igbar"><div class="igsearch">&#8981; <input placeholder="Search: All Text Columns" oninput="gridFilter(\''+uid+'\',this.value)"></div>'
+      +'<button class="btn sm pri" onclick="toast(\'Report refreshed\',\'info\')">Go</button>'
+      +'<button class="btn sm" onclick="toast(\'Actions menu (demo): Filter, Sort, Highlight, Chart, Subscription\',\'info\')">Actions &#9662;</button>'
+      +'<div style="flex:1"></div>'
+      +'<button class="btn sm" onclick="toast(\'&#128229; Data exported to Excel (.xlsx) in a clear, readable format\')">Export to Excel</button></div>';
+  } else {
+    bar='<div class="igbar"><div class="igsearch">&#8981; <input placeholder="Search" oninput="gridFilter(\''+uid+'\',this.value)"></div>'
+      +(r.createBtn?'<button class="btn sm hot" onclick="openCreate(\''+r.createBtn+'\',\''+uid+'\')">Create</button>':'')
+      +(r.noAdd?'':'<button class="btn sm pri" onclick="addRow(\''+uid+'\')">Add Row</button>')
+      +'<button class="btn sm" onclick="gridSave(\''+uid+'\')">Save</button>'
+      +'<button class="btn sm" onclick="toast(\'Unsaved grid changes discarded (Reset)\',\'info\')">Reset</button>'
+      +'<div style="flex:1"></div>'
+      +'<button class="btn sm" onclick="toast(\'&#128229; Data exported to Excel (.xlsx) in a clear, readable format\')">Export to Excel</button></div>';
+  }
+  const head='<tr>'+r.cols.map(c=>'<th'+(c.num?' class="num"':'')+'>'+esc(c.h||c)+'</th>').join('')+(acts?'<th style="width:64px">Actions</th>':'')+'</tr>';
+  const body=r.rows.map(row=>{
+    const locked=row._locked;
+    const closed=row._closed;
+    const cells=(row.c||row).map((cell,i)=>{
+      const col=r.cols[i]||{};
+      const cls=col.num?' class="num"':'';
+      let v=esc(cell);
+      if(col.link) v='<span class="lnk" onclick="'+(r.linkFn||'toast(\'Navigates to detail (demo)\',\'info\')')+'">'+v+'</span>';
+      return '<td'+cls+'>'+v+'</td>';
+    }).join('');
+    return '<tr'+(closed?' class="closedrow"':'')+(locked?' data-locked="1"':'')+'>'+cells
+      +(acts?'<td><div class="rowact"><button title="Edit" onclick="rowEdit(this)">&#9998;</button><button title="Delete" onclick="rowDel(this)">&#128465;</button></div></td>':'')+'</tr>';
+  }).join('');
+  return '<div class="card" id="'+uid+'"><div class="ch">'+esc(r.title)+'</div>'+bar
+    +'<div class="tblwrap"><table class="ig"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>'
+    +'<div class="pgft"><span class="rowcount">'+r.rows.length+' row(s)</span><span>Audit: Created By / Date, Modified By / Date captured automatically</span></div>'
+    + (r.note?'<div class="rnote"><b>Note:</b> '+r.note+'</div>':'') + '</div>';
+}
+function gridFilter(uid,q){
+  q=q.toLowerCase();
+  $$('#'+uid+' tbody tr').forEach(tr=>{tr.style.display=tr.textContent.toLowerCase().includes(q)?'':'none';});
+}
+function addRow(uid){
+  if(editBlocked())return;
+  const tbl=$('#'+uid+' table');
+  const nCols=tbl.tHead.rows[0].cells.length;
+  const hasActs=tbl.tHead.rows[0].lastElementChild.textContent==='Actions';
+  const tr=document.createElement('tr');
+  tr.className='editing';
+  let h='';
+  for(let i=0;i<nCols-(hasActs?1:0);i++) h+='<td><input type="text" placeholder=""></td>';
+  if(hasActs) h+='<td><div class="rowact"><button title="Remove" onclick="this.closest(\'tr\').remove()">&#10005;</button></div></td>';
+  tr.innerHTML=h;
+  tbl.tBodies[0].prepend(tr);
+  tr.querySelector('input').focus();
+  toast('New row added — enter details, then click <b>Save</b>','info');
+}
+function gridSave(uid){
+  if(editBlocked())return;
+  let bad=false;
+  $$('#'+uid+' tbody tr.editing').forEach(tr=>{
+    const inputs=$$('input',tr);
+    if(inputs.length && inputs.every(i=>!i.value.trim())){tr.remove();return;}
+    inputs.forEach(i=>{const td=i.closest('td');td.textContent=i.value;});
+    tr.classList.remove('editing');
+    if(tr.lastElementChild && tr.querySelector('.rowact'))
+      tr.lastElementChild.innerHTML='<div class="rowact"><button title="Edit" onclick="rowEdit(this)">&#9998;</button><button title="Delete" onclick="rowDel(this)">&#128465;</button></div>';
+  });
+  // commit contenteditable edits
+  $$('#'+uid+' tbody td[contenteditable]').forEach(td=>{td.removeAttribute('contenteditable');td.style.background='';});
+  $('#'+uid+' .rowcount').textContent=$$('#'+uid+' tbody tr').length+' row(s)';
+  toast('&#10003; Changes saved successfully. Audit trail updated (Modified By: SURYA.M, '+new Date().toLocaleString('en-GB')+')');
+}
+function rowEdit(btn){
+  if(editBlocked())return;
+  const tr=btn.closest('tr');
+  if(tr.dataset.locked){toast('&#9888; This record is locked (Approved / Posted to Payroll) and is view-only.','err');return;}
+  const on=tr.classList.toggle('editing');
+  $$('td',tr).forEach((td,i)=>{
+    if(td.querySelector('.rowact'))return;
+    if(on){td.setAttribute('contenteditable','true');}
+    else{td.removeAttribute('contenteditable');}
+  });
+  if(on){btn.innerHTML='&#10003;';btn.title='Apply Change';toast('Row is now editable — click &#10003; to apply changes','info');}
+  else{btn.innerHTML='&#9998;';btn.title='Edit';toast('&#10003; Changes applied. Modified By / Date Modified captured automatically.');}
+}
+function rowDel(btn){
+  if(editBlocked())return;
+  const tr=btn.closest('tr');
+  if(tr.dataset.locked){toast('&#10060; This record cannot be deleted as it has already been used in Payroll processing.','err');return;}
+  confirmDlg('Are you sure you want to delete this record?',()=>{
+    const uid=tr.closest('.card').id;
+    tr.remove();
+    $('#'+uid+' .rowcount').textContent=$$('#'+uid+' tbody tr').length+' row(s)';
+    toast('Record deleted. Audit log updated (Action Type = DELETE).');
+  });
+}
+
+/* ---------- create modals (per doc: Create opens dedicated form) ---------- */
+const CREATE_FORMS={
+ qualif:{title:'Create Qualification',fields:[
+   {label:'Institution Code',type:'select',value:'INS-001 — University of Mauritius',opts:['INS-001 — University of Mauritius','INS-002 — Open Univ. of Mauritius','INS-014 — SILDIA Academy'],req:true,span:6},
+   {label:'Qualification Level',type:'select',value:'Degree',opts:['Certificate','Diploma','Degree','Master\u2019s','PhD'],req:true,span:3},
+   {label:'Qualification Type',type:'select',value:'Academic',opts:['Academic','Professional','Technical'],req:true,span:3},
+   {label:'Qualification Code',type:'select',value:'QF-DEG-01',opts:['QF-DEG-01','QF-DIP-04','QF-CRT-11'],req:true,span:3},
+   {label:'Award Country',type:'select',value:'Mauritius',opts:['Mauritius','India','UK','France','South Africa'],req:true,span:3},
+   {label:'Qualification Year',value:'2026',req:true,span:2},
+   {label:'Date Awarded',value:'15/06/2026',req:true,span:2},
+   {label:'Acquisition Mode',type:'select',value:'Full Time',opts:['Full Time','Part Time','Distance Learning'],span:2},
+   {label:'Start Date',value:'01/09/2023',span:2},{label:'End Date',value:'15/06/2026',span:2},
+   {label:'Duration Flag',type:'select',value:'Fixed',opts:['Fixed','Variable'],span:2},
+   {label:'Duration',value:'3 years',span:2},
+   {label:'Full Time',type:'radio',value:'Yes',opts:['Yes','No'],span:2},
+   {label:'Flag',type:'radio',value:'Normal',opts:['Normal','Additional'],span:2},
+   {label:'Remarks',type:'textarea',value:'',span:12}],
+  row:['QF-DEG-01','Degree','(new record)','INS-001','2026','—','No','&#128206;']},
+ offence:{title:'Create Offence Record',fields:[
+   {label:'Offence Date',value:'',req:true,span:3},
+   {label:'Charges',type:'select',value:'— Select —',opts:['— Select —','CON-01 — Refusal of lawful instruction','ATT-03 — Absence without leave','SAF-02 — Breach of safety rules'],req:true,span:5},
+   {label:'Findings',type:'select',value:'— Select —',opts:['— Select —','FND-01 — Substantiated','FND-02 — Not substantiated','FND-03 — Partially substantiated'],req:true,span:4},
+   {label:'Action Taken',type:'select',value:'— Select —',opts:['— Select —','Verbal Warning','Written Warning','Referred to Disciplinary Case'],span:4},
+   {label:'Action Date',value:'',span:3},
+   {label:'Attachment',type:'file',span:2},
+   {label:'Remarks',type:'textarea',value:'',span:12}],
+  row:['(new)','—','—','—','—','&#128206;','—']}
+};
+function openCreate(key,uid){
+  if(editBlocked())return;
+  const cf=CREATE_FORMS[key];
+  modal(cf.title,'<div class="frm">'+cf.fields.map(fld).join('')+'</div>',[
+    {t:'Cancel'},
+    {t:'Create',cls:'hot',fn:()=>{
+      closeModal();
+      const tbl=$('#'+uid+' table');
+      const tr=document.createElement('tr');
+      const hasActs=tbl.tHead.rows[0].lastElementChild.textContent==='Actions';
+      tr.innerHTML=cf.row.map(v=>'<td>'+v+'</td>').join('')+(hasActs?'<td><div class="rowact"><button title="Edit" onclick="rowEdit(this)">&#9998;</button><button title="Delete" onclick="rowDel(this)">&#128465;</button></div></td>':'');
+      tbl.tBodies[0].prepend(tr);
+      $('#'+uid+' .rowcount').textContent=$$('#'+uid+' tbody tr').length+' row(s)';
+      toast('&#10003; Record created successfully. Grid refreshed with the new record.');
+    }}
+  ]);
+}
+
+/* ---------- checklist / spec / region dispatch ---------- */
+function checkCard(r){
+  return '<div class="card"><div class="ch">'+esc(r.title)+'</div><div class="cb"><div class="ckl">'
+    + r.items.map(i=>'<div class="ci'+(i.done?' done':'')+'"><span class="box">'+(i.done?'&#10003;':'')+'</span><span class="t">'+esc(i.t)+(i.s?'<small>'+i.s+'</small>':'')+'</span>'+(i.pill?'<span class="pill '+i.pillCls+'">'+i.pill+'</span>':'')+'</div>').join('')
+    +'</div></div>'+(r.note?'<div class="rnote"><b>Note:</b> '+r.note+'</div>':'')+'</div>';
+}
+function htmlCard(r){return '<div class="card"><div class="ch">'+esc(r.title)+'</div><div class="cb">'+r.html+'</div>'+(r.note?'<div class="rnote"><b>Note:</b> '+r.note+'</div>':'')+'</div>';}
+function specDrawer(sc){
+  const s=sc.spec;
+  return '<details class="spec"><summary>APEX Build Spec &mdash; Page '+sc.p+(sc.code?' &middot; '+sc.code:'')+' &middot; grounded in: '+esc(s.doc||'requirement doc')+'</summary><div class="specgrid">'
+    +'<div><h5>Page Type</h5><p>'+s.pageType+'</p><h5 style="margin-top:10px">Base Table / Source</h5><p>'+s.table+'</p></div>'
+    +'<div><h5>Key Components</h5><ul>'+s.comp.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'
+    +'<div style="grid-column:1/-1"><h5>Build Notes (from requirement document)</h5><ul>'+s.notes.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'
+    +'</div></details>';
+}
+function region(r){
+  if(r.kind==='form') return formCard(r);
+  if(r.kind==='grid') return gridCard(r);
+  if(r.kind==='check') return checkCard(r);
+  if(r.kind==='html') return htmlCard(r);
+  return '';
+}
+function tab(id,i){
+  $$('[id^="tp-'+id+'-"]').forEach((p,idx)=>p.classList.toggle('on',idx===i));
+  $$('.tabbar button').forEach((b,idx)=>b.classList.toggle('on',idx===i));
+}
+
+/* ---------- page buttons ---------- */
+const ACTIONS={
+ save(){if(editBlocked())return;toast('&#10003; Changes saved successfully. Audit trail updated automatically.');},
+ cancel(){toast('Changes discarded. Returning to previous view.','info');},
+ export(){toast('&#128229; Data exported to Excel (.xlsx) in a clear, readable format');},
+ create(){if(editBlocked())return;toast('&#10003; Record created successfully','info');}
+};
+function pageBtn(sc,bi){
+  const b=sc.buttons[bi];
+  if(b.fn && ACTIONS[b.fn]) ACTIONS[b.fn](sc);
+  else if(b.fn && window[b.fn]) window[b.fn](sc);
+  else toast('(demo action)','info');
+}
+
+/* ---------- render ---------- */
+function renderScreen(sc){
+  let h='<div class="crumb">Home &nbsp;/&nbsp; Employee Management &nbsp;/&nbsp; <b>'+esc(sc.title)+'</b></div>';
+  h+='<div class="pghd"><div><h1>'+esc(sc.title)+'</h1><div class="tags"><span class="tag">Page '+sc.p+'</span>'+(sc.code?'<span class="tag">'+sc.code+'</span>':'')+'<span class="tag">'+sc.spec.pageType+'</span></div></div><div class="grow"></div><div class="btnrow">'
+    + sc.buttons.map((b,i)=>'<button class="btn '+(b.cls||'')+'"'+(b.id?' id="'+b.id+'"':'')+(b.disabled?' disabled':'')+' onclick="pageBtn(CURRENT_SCREEN,'+i+')">'+esc(b.t)+'</button>').join('')+'</div></div>';
+  if(sc.ctx) h+=ctxBar();
+  (sc.regions||[]).forEach(r=>{h+=region(r);});
+  if(sc.tabs){
+    h+='<div class="tabbar">'+sc.tabs.map((t,i)=>'<button class="'+(i===0?'on':'')+'" onclick="tab(\''+sc.id+'\','+i+')">'+esc(t.label)+'</button>').join('')+'</div>';
+    sc.tabs.forEach((t,i)=>{h+='<div class="tabpane'+(i===0?' on':'')+'" id="tp-'+sc.id+'-'+i+'">'+t.regions.map(region).join('')+'</div>';});
+  }
+  h+=specDrawer(sc);
+  return h;
+}
+function buildNav(){
+  const groups=[];
+  SCREENS.forEach(s=>{let g=groups.find(x=>x.n===s.group); if(!g){g={n:s.group,items:[]};groups.push(g);} g.items.push(s);});
+  $('#nav').innerHTML=groups.map(g=>'<div class="navgrp"><h4>'+g.n+'</h4>'
+    + g.items.map(s=>'<a data-id="'+s.id+'"><span>'+esc(s.nav||s.title)+'</span><span class="cd">'+(s.code||'P'+s.p)+'</span></a>').join('')+'</div>').join('');
+  $$('#nav a').forEach(a=>a.addEventListener('click',()=>show(a.dataset.id)));
+}
+function show(id){
+  const sc=SCREENS.find(s=>s.id===id);
+  CURRENT_SCREEN=sc;
+  $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.id===id));
+  $('#main').innerHTML=renderScreen(sc);
+  $('#main').scrollTop=0;
+  if(sc.hook && window[sc.hook]) window[sc.hook]();
+}
+
+/* generic radio + switch interactivity */
+document.addEventListener('click',e=>{
+  const lbl=e.target.closest('.rg label');
+  if(lbl){$$('.rg label',lbl.parentElement).forEach(l=>l.classList.remove('sel'));lbl.classList.add('sel');}
+  const sw=e.target.closest('.sw');
+  if(sw){sw.classList.toggle('on');}
+});
+
+/* ============================================================
+   REPORT GENERATORS (per requirement docs)
+   ============================================================ */
+function kv(pairs){return '<div class="kv">'+pairs.map(p=>'<span>'+p[0]+'</span><b>'+p[1]+'</b>').join('')+'</div>';}
+
+function rptCHCLInjury(){
+  const e=EMPS[CUR];
+  modal('Generate Report — CHCL Industrial Injury Report Form',
+   '<div class="rpt"><div class="rh"><h3>Cargo Handling Corporation Ltd</h3><p>INDUSTRIAL INJURY REPORT FORM</p></div>'
+   +kv([['Name of Injured Employee',e.name],['Sex',e.title==='Mr'?'Male':'Female'],['Age',e.age+' years'],['Occupation',e.grade],
+        ['Telephone No','+230 5789 3321'],['Employee No',e.no],['Date of Accident','17/04/2026'],['Time of Accident','14:35'],
+        ['Place of Accident','MCT — Warehouse B, loading bay'],['Date Reported','17/04/2026'],['Reported by','S. Bhugaloo (Ops Supervisor)']])
+   +'<h4>Description of Accident</h4><p>Employee slipped on wet surface while moving cartons; fell on right side. Area cordoned off after the incident.</p>'
+   +'<h4>Nature of Injury Incurred</h4><p>Sprain — right wrist; Contusion — right hip.</p>'
+   +'<h4>Witness Name / Telephone No</h4><p>CHAN KWONG Mei Ling / +230 5744 1189</p>'
+   +'<div class="sig"><div>Signature of Supervisor</div><div>Date</div></div></div>',
+   [{t:'Close'},{t:'Download PDF',cls:'hot',fn:()=>{closeModal();toast('&#128196; CHCL Industrial Injury Report Form generated (PDF)');}}]);
+}
+function rptParticulars(){
+  const e=EMPS[CUR];
+  modal('Generate Report — Particulars of Industrial Injury',
+   '<div class="rpt"><div class="rh"><h3>Ministry of Social Security, National Solidarity &amp; Senior Citizen Welfare and Reform Institutions</h3><p>PARTICULARS OF INDUSTRIAL INJURY</p></div>'
+   +kv([['Name of Employee',e.name],['Identity Card Number',e.nid],['Address',e.addr],['Social Security No.','SS-88-102245'],
+        ['Male/Female',e.title==='Mr'?'Male':'Female'],['Age',e.age],['Normal Occupation',e.grade],
+        ['Date of accident','17/04/2026'],['Time of accident','14:35'],['Date accident reported','17/04/2026'],
+        ['Place of accident','MCT — Warehouse B'],['Kind of work at time of accident','Moving cartons at loading bay']])
+   +'<h4>Cause and particulars of accident</h4><p>Slipped on unattended spillage; no signage placed by cleaning contractor.</p>'
+   +'<h4>Particulars of injury</h4><p>Sprain to right wrist; contusion to right hip. Medical leave 18/04/2026 – 24/04/2026 (7 days).</p>'
+   +'<h4>Witnesses of Accident</h4><table><tr><th>Name</th><th>Occupation</th></tr><tr><td>CHAN KWONG Mei Ling</td><td>Logistics Coordinator</td></tr></table>'
+   +kv([['Rate of remuneration','Rs '+e.basic+' / month'],['Incapacity exceeds two weeks','No'],['Number of days (if < 2 weeks)','7 days'],['Remuneration paid or due','Rs 11,192.00'],
+        ['Registration No of Employer','CHCL-EMP-0001'],['Phone No.','+230 240 2555'],['No. of working days of Employee','22 / month']])
+   +'<div class="sig"><div>Signature of Employer</div><div>Date</div></div></div>',
+   [{t:'Close'},{t:'Download PDF',cls:'hot',fn:()=>{closeModal();toast('&#128196; Particulars of Industrial Injury form generated (PDF)');}}]);
+}
+function rptAccident(){
+  const e=EMPS[CUR];
+  modal('Generate Report — Accident Report Form',
+   '<div class="rpt"><div class="rh"><h3>Workmen\u2019s Compensation / Employer\u2019s Liability / Personal Accident</h3><p>ACCIDENT REPORT FORM</p></div>'
+   +kv([['Claim No.','CLM-2026-044'],['INSURED','Cargo Handling Corporation Ltd'],['ADDRESS','Head Office, Port Louis'],['POLICY NUMBER','GPA-88213'],['TELEPHONE NUMBER','+230 240 2555']])
+   +'<h4>Injured Worker</h4>'+kv([['Name',e.name],['Date of Birth',e.dob],['Address',e.addr],['Occupation',e.grade],['Married/Single',e.ms],['Number of Children','2'],['Date of first employment',e.joined],['Covered by National Pensions Scheme','Yes'],['Covered by SICOM Pension Fund','Yes'],['Covered by medical scheme','Yes']])
+   +'<h4>The Accident</h4>'+kv([['Date','17/04/2026'],['Time','14:35'],['Place','MCT — Warehouse B'],['Reported to','S. Bhugaloo, 17/04/2026'],['During working hours','Yes'],['Misconduct / disobedience','No'],['Negligence by any person','Cleaning contractor — no signage']])
+   +'<h4>The Injury</h4>'+kv([['Nature and extent of injury','Sprain right wrist; contusion right hip'],['Treating hospital / doctor','Wellkin Hospital — Dr A. Bhewa'],['Likely duration of temporary incapacity','7 days'],['Resumed duty on','27/04/2026'],['Possibility of permanent incapacity','No']])
+   +'<h4>Statement of Wages</h4>'+kv([['Remunerated','Monthly'],['Actual wages','Rs '+e.basic],['Wages — preceding 12 months','Rs 582,000.00']])
+   +'<div class="sig"><div>Signature of Policy Holder</div><div>Date</div></div></div>',
+   [{t:'Close'},{t:'Download PDF',cls:'hot',fn:()=>{closeModal();toast('&#128196; Accident Report Form generated (PDF)');}}]);
+}
+function rptTermination(){
+  const e=EMPS[CUR];
+  modal('Termination Summary Report — '+e.name,
+   '<div class="rpt"><div class="rh"><h3>Cargo Handling Corporation Ltd</h3><p>TERMINATION SUMMARY REPORT — '+e.no+'</p></div>'
+   +kv([['Reason for Leaving','Resignation'],['Effective Termination Date','30/06/2026'],['Severance Allowance Amount','Rs 0.00 (Resignation — N/A)'],
+        ['Sick Leave — days / Amount','9.5 days / Rs 17,715.00'],['Passage Benefit','Rs 14,200.00'],['@EOY Bonus','Rs 24,050.00 (pro-rated)'],
+        ['Last Gross Salary','Rs '+e.gross],['Total Earnings','Rs 55,965.00']])
+   +'<h4>Loan Details (If Any)</h4><table><tr><th>Loan Type</th><th>Loan Amount</th></tr><tr><td>Staff Loan</td><td>Rs 51,000.00 (recovery from final pay authorised)</td></tr></table>'
+   +'<h4>Company Property</h4><table><tr><th>Property</th><th>Serial Number</th><th>Return Date</th><th>Purchase Status</th><th>Purchase Date</th></tr>'
+   +'<tr><td>Laptop — Dell Latitude 5440</td><td>MU-IT-2023-0871</td><td>—</td><td>Purchased</td><td>25/06/2026</td></tr>'
+   +'<tr><td>Access Card</td><td>AC-1245</td><td>20/06/2026</td><td>Not Purchased</td><td>—</td></tr></table>'
+   +'<p style="margin-top:10px;font-size:11px;color:#555">Approval: Level 1 — Senior HR Assistant / HR Officer &rarr; Level 2 — HR Manager / Assistant Manager. Status: Pending. In-built application notifications only.</p></div>',
+   [{t:'Cancel'},{t:'Confirm & Process Termination',cls:'dng',fn:()=>{closeModal();toast('&#10003; Termination submitted to two-level approval workflow (Status: Pending). In-app notification sent to Senior HR Assistant / HR Officer.','warn');}}]);
+}
+
+/* ============================================================
+   SCREEN-SPECIFIC ACTIONS & HOOKS
+   ============================================================ */
+/* --- Injury: dependent Place LOV + leave approval chain --- */
+const PLACE_LOV={'At Work':['MCT','MPT','Head Office'],'Outside Work':['On Road','Home','Others']};
+function worklocChg(lbl){
+  const sel=$('#inj_place');
+  if(!sel)return;
+  const opts=PLACE_LOV[lbl.dataset.v]||[];
+  sel.innerHTML=opts.map(o=>'<option>'+o+'</option>').join('');
+  toast('Place LOV switched to <b>'+lbl.dataset.v+'</b> values (System Reference)','info');
+}
+function approveLeave(){
+  const b=$('#btnUpdLeave');
+  if(b){b.disabled=false;}
+  toast('&#10003; Leave approved in Injury Workflow (HR level). "Update Leave Module" is now enabled.');
+}
+function updLeave(){
+  toast('&#10003; Leave Module updated: 18/04/2026 – 24/04/2026, Injury Leave, 7 day(s). Audit log: SURYA.M, '+new Date().toLocaleString('en-GB'),'');
+}
+function injuryHook(){}
+
+/* --- Others notified checkbox reveals remarks --- */
+function othersChg(cb){
+  const f=$('#oth_rem');
+  if(f){f.closest('.fld').style.display=cb.checked?'':'none';
+    if(cb.checked)toast('Remarks (Other Entities) is now visible and mandatory','info');}
+}
+function reportingHook(){const f=$('#oth_rem');if(f)f.closest('.fld').style.display='none';}
+
+/* --- Acting allowance: three-increment computation (per PERF0150 doc) --- */
+function computeActing(){
+  const num=id=>parseFloat(($('#'+id)?$('#'+id).value:'0').replace(/,/g,''))||0;
+  const initBasic=num('act_init'), actual=num('act_actual'), incr=num('act_incr'), top=num('act_top');
+  const pct=parseFloat($('#act_pct').value)/100;
+  const vacant=$$('#act_type label').find(l=>l.classList.contains('sel')).dataset.v==='Vacant Position';
+  let base,rule;
+  if(vacant){
+    base=incr; rule='Vacant position: three increments at points reached = Rs '+incr.toLocaleString();
+    if(top>0 && actual+incr>top){base=top-actual;rule='Vacant position: revised basic (Rs '+(actual+incr).toLocaleString()+') exceeds top salary Rs '+top.toLocaleString()+' &rarr; allowance base = Top − Actual = Rs '+base.toLocaleString();}
+  } else {
+    const diff=initBasic-actual;
+    base=Math.max(diff,incr);
+    rule='Replacement: Diff (Initial − Actual) = Rs '+diff.toLocaleString()+' vs Three increments = Rs '+incr.toLocaleString()+' &rarr; higher value selected = Rs '+base.toLocaleString();
+    if(actual+incr>initBasic){base=diff;rule='Replacement: Actual + 3 increments (Rs '+(actual+incr).toLocaleString()+') exceeds Initial Basic of position (Rs '+initBasic.toLocaleString()+') &rarr; system uses the Difference = Rs '+diff.toLocaleString()+'. &#9888; Alert raised to Approver; any modification requires mandatory justification in Remarks.';}
+  }
+  const allow=Math.round(base*pct*100)/100;
+  $('#act_result').innerHTML='<b style="font-size:16px">Acting Allowance: Rs '+allow.toLocaleString(undefined,{minimumFractionDigits:2})+'</b><br><span style="color:var(--mut);font-size:11.5px">'+rule+' &times; '+($('#act_pct').value)+'% = Rs '+allow.toLocaleString(undefined,{minimumFractionDigits:2})+'</span>';
+  toast('Acting allowance computed per three-increment rule','info');
+}
+let ACT_STATUS='Draft';
+function actSubmit(){
+  ACT_STATUS='Pending';
+  $('#act_status').textContent='Pending Approval';
+  toast('&#10003; Submitted for approval. Record locked pending Approver action.','info');
+}
+function actApprove(){
+  ACT_STATUS='Approved';
+  $('#act_status').textContent='Approved';
+  const b=$('#btnPost'); if(b)b.disabled=false;
+  toast('&#10003; Approved. "Post to Payroll" is now enabled. Record is view-only; Edit and Delete are disabled.');
+}
+function actPost(){
+  modal('Post to Payroll — Payment Mode','<div class="frm">'
+   +fld({label:'Payment Mode',type:'radio',value:'Static',opts:['Static','Once-Off'],span:6,id:'post_mode'})
+   +fld({label:'End Date (mandatory for Once-Off)',value:'',span:3})
+   +fld({label:'Pay Day (Pay Period — Once-Off only)',type:'select',value:'JUL-2026',opts:['JUL-2026','AUG-2026'],span:3})
+   +'</div><p style="font-size:11.5px;color:var(--mut);margin-top:8px">PDB Code (parametrized in PDB Parameters): <b>ACT / ACT1</b>. Static payments appear in Form Static Payments &amp; Deductions and are prorated by Start/End dates (e.g. 15/11/2025–15/12/2025 prorates Nov and Dec).</p>',
+   [{t:'Cancel'},{t:'Post to Payroll',cls:'hot',fn:()=>{closeModal();toast('&#10003; Posted to Payroll — element ACT created in the Salary File (prorated by effective dates). Record now locked.');}}]);
+}
+function actingHook(){}
+
+/* --- Travelling: bus fare computation --- */
+const TRAVEL_LOV={'TRV-01':{d:'Travelling Allowance — Own Car',a:'3,200.00'},'TRV-02':{d:'Bus Fare Refund',a:''},'TRV-03':{d:'Petrol Allowance',a:'2,400.00'}};
+function travelCodeChg(sel){
+  const v=sel.value.split(' ')[0];
+  const t=TRAVEL_LOV[v]||{d:'',a:''};
+  if($('#trv_desc'))$('#trv_desc').textContent=t.d;
+  if($('#trv_amt'))$('#trv_amt').value=t.a;
+  toast('Description and Amount auto-displayed for '+v,'info');
+}
+function computeBusFare(){
+  const rate=parseFloat(($('#trv_rate').value||'0').replace(/,/g,''))||0;
+  const days=parseFloat($('#trv_days').value)||0;
+  const reg=($('#trv_reg').value||'').trim();
+  if(reg){toast('&#9888; Bus Fare is computed only when Car Registration Number is blank','warn');return;}
+  const amt=rate*days;
+  $('#trv_bus').value=amt.toLocaleString(undefined,{minimumFractionDigits:2});
+  toast('Bus Fare Amount = Daily Travelling Rate ('+rate+') &times; Working Days ('+days+') = Rs '+amt.toLocaleString(undefined,{minimumFractionDigits:2}));
+}
+function travelSave(){
+  if(editBlocked())return;
+  toast('&#10003; Saved. End Date of the previous travelling record auto-populated (new Start Date − 1 day).');
+}
+function travelHook(){}
+
+/* --- Reactivate: validations verbatim from PPYF0155 doc --- */
+function reactSave(){
+  const v=id=>($('#'+id)?$('#'+id).value.trim():'');
+  const dl=parse(v('rc_left')), rd=parse(v('rc_date')), gf=parse(v('rc_gf')), gt=parse(v('rc_gt'));
+  function parse(s){if(!s)return null;const p=s.split('/');return p.length===3?new Date(p[2],p[1]-1,p[0]):null;}
+  const errs=[];
+  if(rd && dl && rd<=dl) errs.push('The Reactivate Date must be later than the Date Left.');
+  if(rd && !v('rc_reason')) errs.push('A Reason for Reactivation is required.');
+  if(gf&&gt&&gf>gt) errs.push('The Gap Period \u2018From Date\u2019 cannot be greater than the \u2018To Date\u2019.');
+  if((gf&&(gf<dl||gf>rd))||(gt&&(gt<dl||gt>rd))) errs.push('The Gap Period must fall within the range of Date Left and Reactivate Date.');
+  if(errs.length){modal('Validation Errors','<ul style="margin-left:18px;font-size:13px;color:var(--bad)">'+errs.map(e=>'<li style="margin-bottom:6px">'+e+'</li>').join('')+'</ul><p style="font-size:12px;color:var(--mut)">The system prevents saving until all validation errors are corrected.</p>',[{t:'OK',cls:'pri'}],true);return;}
+  toast('&#10003; Employee reactivated. YOS computed '+(gf?'excluding the recorded Gap Period (break in service).':'continuing from last recorded value (no break in service).'));
+}
+function reactHook(){}
+
+/* --- Training cost: total + HRDC section --- */
+function costTotal(){
+  let t=0;
+  $$('.costin').forEach(i=>{t+=parseFloat((i.value||'0').replace(/,/g,''))||0;});
+  if($('#cost_total'))$('#cost_total').value=t.toLocaleString(undefined,{minimumFractionDigits:2});
+}
+function costInput(){costTotal();}
+function hrdcChg(cb){
+  $$('.hrdcf').forEach(f=>f.closest('.fld').style.display=cb.checked?'':'none');
+  toast(cb.checked?'HRDC Refund section enabled':'HRDC Refund section hidden','info');
+}
+function trainingHook(){costTotal();$$('.hrdcf').forEach(f=>f.closest('.fld').style.display='none');}
+
+/* --- Salary file: Active/Inactive filter + BAS guard --- */
+function salFilter(lbl){
+  const v=lbl.dataset.v;
+  $$('#'+CURRENT_SCREEN._salUid+' tbody tr').forEach(tr=>{
+    const closed=tr.classList.contains('closedrow');
+    tr.style.display=(v==='All'||(v==='Active'&&!closed)||(v==='Inactive'&&closed))?'':'none';
+  });
+}
+function salAddGuard(){
+  modal('Create Static Payment / Deduction','<div class="frm">'
+   +fld({label:'PDB Type (Static)',type:'select',value:'— Select via LOV (…) —',opts:['— Select via LOV (…) —','AL — Allowance','UN — Union / Other','LN — Loan Deduction','BAS — Basic Salary'],req:true,span:6,id:'sal_pdb',chg:'salPdbChg'})
+   +fld({label:'PDB Code (auto)',type:'ro',value:'—',span:3,id:'sal_code'})
+   +fld({label:'Start Date',value:'',req:true,span:3})
+   +fld({label:'Amount (2 d.p.)',value:'',req:true,span:3})
+   +fld({label:'End Date (blank = Active)',value:'',span:3})
+   +fld({label:'Loan Ref (required if Loan)',value:'',span:3})
+   +fld({label:'Remarks',value:'',span:3})
+   +'</div>',
+   [{t:'Cancel'},{t:'Create',cls:'hot',fn:()=>{
+     const v=$('#sal_pdb').value;
+     if(v.startsWith('BAS')){toast('&#10060; Basic Salary cannot be created in Static Payments. It is maintained in Appointment and Promotion.','err');return;}
+     closeModal();toast('&#10003; Record created. Audit trail: Created By SURYA.M.');
+   }}]);
+}
+function salPdbChg(sel){
+  const map={'AL':'PLMEA','UN':'PLMEA','LN':'LN-EMP','BA':'—'};
+  if($('#sal_code'))$('#sal_code').textContent=map[sel.value.substring(0,2)]||'AUTO';
+}
+function salHook(){}
+
+/* --- Disciplinary: interdiction conditional + doc upload --- */
+function interdChg(cb){
+  const s=$('#int_start');
+  if(s){s.closest('.fld').classList.toggle('man',cb.checked);}
+  toast(cb.checked?'Interdicted = Yes &rarr; Interdiction Start Date is now mandatory':'Interdicted cleared','info');
+}
+function docUpload(uid){
+  if(editBlocked())return;
+  const tbl=$('#'+uid+' table');
+  const tr=document.createElement('tr');
+  tr.innerHTML='<td>hearing_minutes.pdf</td><td>'+new Date().toLocaleDateString('en-GB')+'</td><td>SURYA.M</td><td>Minutes of Hearing</td><td>—</td>'
+    +'<td><div class="rowact"><button title="Download" onclick="toast(\'&#128229; Document downloaded\')">&#8681;</button><button title="Delete" onclick="rowDel(this)">&#128465;</button></div></td>';
+  tbl.tBodies[0].prepend(tr);
+  toast('&#10003; Document uploaded (PDF). Audit logged: User, Date/Time, Action = UPLOAD, file name and type.');
+}
+function discHook(){}
+
+/* --- Leaving: notify finance / YoS --- */
+function notifyFin(){toast('&#128276; In-built application notification sent to Finance Department: Asset Recovery pending for '+EMPS[CUR].no+'.','info');}
+function leavingHook(){}
+
+/* ============================================================
+   SCREENS
+   ============================================================ */
+function hubActs(i){
+  const e=EMPS[i];
+  if(e.left) return '<button class="btn xs hot" onclick="goEmp('+i+',\'f155\')">Activate</button> <button class="btn xs" onclick="goEmp('+i+',\'mods\')">View</button>';
+  return '<button class="btn xs" onclick="goEmp('+i+',\'f150a\')">Acting</button> <button class="btn xs" onclick="goEmp('+i+',\'f172\')">Offences</button> '
+   +'<button class="btn xs" onclick="goEmp('+i+',\'f070\')">Qualif.</button> <button class="btn xs" onclick="goEmp('+i+',\'f080\')">Training</button> '
+   +'<button class="btn xs" onclick="goEmp('+i+',\'f020\')">Mileage</button> <button class="btn xs" onclick="goEmp('+i+',\'f171\')">Leaving</button>';
+}
+
+const SCREENS=[
+
+/* ---------- 1. Maintenance of Employee (dashboard hub) ---------- */
+{id:'hub',p:15,code:'MAINT-EMP',group:'Employee Hub',title:'Maintenance of Employee',nav:'Maintenance of Employee',ctx:false,
+ buttons:[{t:'Export to Excel',fn:'export'}],
+ regions:[
+  {kind:'grid',ir:true,title:'Employees — Centralized Maintenance Dashboard',cols:[
+    {h:'Emp Code'},{h:'Name'},{h:'NID'},{h:'Sector'},{h:'Department'},{h:'Section'},{h:'Location'},{h:'Status'},{h:'Actions'}],
+   rows:EMPS.map((e,i)=>{const r=[e.no,e.name,e.nid,e.sector,e.dept,e.sect,e.loc,(e.left?'<span class="pill wn">LEFT SERVICE</span>':'<span class="pill ok">ACTIVE</span>'),hubActs(i)];return e.left?{c:r,_closed:true}:r;}),
+   note:'Per requirement: columns <b>Current Salary, Grade Code, Posting, Appointment/Promotion removed</b>; <b>Sector, Department, Section, Location added</b>. Clicking an action opens the target form with employee details pre-loaded. Employees who have left are highlighted and open in <b>view-only</b> mode — Edit/Delete disabled with message.'}],
+ spec:{pageType:'Interactive Report dashboard with action columns',table:'VW_PY_EMPLOYEE_MASTER',doc:'PERF0041_COMPANY_PROPERTY.docx — MAINTAINANCE OF EMPLOYEE section',
+  comp:['Actions per row: Actingship, Offences, Qualifications, Training (Maintain), Travelling Mileage (Maintain), Leaving Service, Reactivate (Activate)','Navigation buttons validate user access before opening target form','Leaver rows: subsequent forms open view-only; Edit/Delete disabled'],
+  notes:['Message for leavers: &ldquo;This employee has left the organization. Editing or deletion is not permitted.&rdquo;','Grid optimized to reduce clutter and improve visibility','Only authorized roles may access this module']}},
+
+/* ---------- 2. Employee Query ---------- */
+{id:'q150',p:10,code:'PPYFQ150',group:'Employee Hub',title:'Employee Management — Query',nav:'Employee Query',ctx:false,
+ buttons:[{t:'Reset',fn:'cancel'}],
+ regions:[
+  {kind:'form',title:'Search Criteria',fields:[
+    {label:'Employee Code',value:'',span:2},{label:'Surname / First Name',value:'',span:3},{label:'NID',value:'',span:2},
+    {label:'Department',type:'select',value:'— All —',opts:['— All —','Human Resources','Finance','Operations'],span:2},
+    {label:'Status',type:'select',value:'— All —',opts:['— All —','Active','Left Service'],span:2}]},
+  {kind:'grid',ir:true,title:'Employees',cols:[
+    {h:'Emp Code',link:true},{h:'Name'},{h:'NID'},{h:'Sector'},{h:'Department'},{h:'Section'},{h:'Location'},{h:'Date Joined'},{h:'Status'}],
+   linkFn:"toast('Navigates to Maintenance of Employee with context set','info')",
+   rows:EMPS.map(e=>[e.no,e.name,e.nid,e.sector,e.dept,e.sect,e.loc,e.joined,e.status])}],
+ spec:{pageType:'Interactive Report (enquiry)',table:'VW_PY_EMPLOYEE_MASTER',doc:'Baseline / GAD',
+  comp:['Read-only IR with link to Maintenance of Employee dashboard','View-only mode rules apply (no Add/Edit/Delete/Save/Submit/Approve/Reject)'],
+  notes:['Server blocks any update attempt via dev tools / URL: &ldquo;Access Denied &ndash; View-Only Mode: Update not permitted.&rdquo;','Audit trail records VIEW access: User ID, Employee Code viewed, Timestamp, Action Type = VIEW']}},
+
+/* ---------- 3. PPYF0151 Employee Details Modifications (READ-ONLY LOG) ---------- */
+{id:'mods',p:20,code:'PPYF0151',group:'Employee File',title:'Employee Details Modifications',nav:'Details Modifications',ctx:true,
+ buttons:[{t:'Export to Excel',fn:'export'}],
+ regions:[
+  {kind:'form',title:'Filter',fields:[
+    {label:'Modified From',value:'01/06/2026',span:2},{label:'Modified To',value:'30/06/2026',span:2},
+    {label:'Section / Tab',type:'select',value:'— All —',opts:['— All —','Section Personal Details','Tab Personal Details','Tab Employment','Tab Payroll','Tab Others','Tab Extra Information'],span:3},
+    {label:'Modified By',type:'select',value:'— All —',opts:['— All —','SURYA.M','HR.ADMIN','R.PADAYACHY'],span:2}]},
+  {kind:'grid',ir:true,title:'Modification History — Maintain Employee File (Ppyf0150)',cols:[
+    {h:'Date Modified'},{h:'Section / Tab'},{h:'Field'},{h:'Old Value'},{h:'New Value'},{h:'Modified By'}],
+   rows:[
+    ['28/06/2026 09:41','Tab Personal Details','Mobile','+230 5789 1120','+230 5789 3321','HR.ADMIN'],
+    ['24/06/2026 15:02','Tab Employment','Section','Recruitment','Payroll','R.PADAYACHY'],
+    ['12/06/2026 11:18','Tab Payroll','Bank Account No','000 4482 6610 01','000 4482 7719 03','SURYA.M'],
+    ['05/06/2026 08:22','Tab Others','Marital Status','Single','Married','HR.ADMIN']],
+   note:'<b>Inquiry Only — no Add/Edit/Delete.</b> Historical log of changes in Form Maintain Employee File (Ppyf0150) capturing original and new values. Tabs <b>not</b> considered: Appointment/Posting, Contribution Scheme, License Details, Navigation Links. All dates shown DD/MM/YYYY.'}],
+ spec:{pageType:'Interactive Report (read-only audit log)',table:'PY_EMP_MASTER_LOG (journal of Ppyf0150)',doc:'PERF0041_COMPANY_PROPERTY.docx — PPYF0151 section',
+  comp:['Sections covered: Personal Details, Employment, Payroll, Others, Extra Information','Export to Excel','Row actions removed — inquiry only'],
+  notes:['Dates displayed in DD/MM/YYYY format','Excluded tabs per requirement: Appointment/Posting, Contribution Scheme, License Details']}},
+
+/* ---------- 4. PERF0130 Previous Employment ---------- */
+{id:'f130',p:30,code:'PERF0130',group:'Employee File',title:'Maintenance of Previous Employment',nav:'Previous Employment',ctx:true,
+ buttons:[{t:'Cancel',fn:'cancel'},{t:'Save',cls:'hot',fn:'save'}],
+ regions:[
+  {kind:'grid',title:'Previous Employment History',cols:[
+    {h:'Employer'},{h:'Address'},{h:'Country'},{h:'From'},{h:'To'},{h:'Position Held'},{h:'Reason for Leaving'}],
+   rows:[
+    ['Ceridian Mauritius Ltd','Cybercity, Eb\u00e8ne','Mauritius','01/07/2012','31/08/2016','Payroll Clerk','Career progression'],
+    ['Rogers & Co Ltd','5, President John Kennedy St, Port Louis','Mauritius','12/09/2016','31/01/2019','Senior Payroll Clerk','Better prospects']],
+   note:'<b>Improvement applied:</b> Address Line 1/2/3 consolidated into a single <b>Address</b> column; new standalone <b>Country</b> column; grid layout optimized to reduce clutter and improve readability. Form delivered in Sprint One.'}],
+ spec:{pageType:'Interactive Grid (editable) — Sprint One + improvements',table:'PY_PREV_EMPLOYMENT',doc:'PERF0130_-_MAINTENANCE_OF_PREVIOUS_EMPLOYMENT.docx',
+  comp:['Address consolidation (3 fields &rarr; 1 column) + Country column','View-Only mode: hide/disable Add, Edit, Delete, Save, Submit, Approve, Reject for unauthorized roles','Unauthorized tabs hidden and blocked via URL'],
+  notes:['Server-side guard: &ldquo;Access Denied &ndash; View-Only Mode: Update not permitted.&rdquo;','Audit trail records view access (User ID, Employee Code, Timestamp, Action = VIEW)']}},
+
+/* ---------- 5. PERF0043 Family Details ---------- */
+{id:'f043',p:80,code:'PERF0043',group:'Employee File',title:'Family Details',ctx:true,
+ buttons:[{t:'Cancel',fn:'cancel'},{t:'Save',cls:'hot',fn:'save'}],
+ regions:[
+  {kind:'grid',title:'Family Members',cols:[
+    {h:'First Name'},{h:'Last Name'},{h:'Relationship'},{h:'Date of Birth'},{h:'Age',num:true},{h:'Gender'},{h:'Phone'},{h:'Mobile'},{h:'Emp Code (same org)'},{h:'Employed Same Org'},{h:'Grade (auto)'},{h:'Location (auto)'},{h:'Remarks'}],
+   rows:[
+    ['Devanand','RAMSAMY','Spouse','22/04/1985','41','M','466 2145','5822 4410','000912','&#9745;','Crane Operator (G05)','MCT','—'],
+    ['Ishan','RAMSAMY','Son','10/11/2014','11','M','—','—','—','&#9744;','—','—','Dependent'],
+    ['Riya','RAMSAMY','Daughter','26/05/2020','6','F','—','—','—','&#9744;','—','—','Dependent']],
+   note:'<b>Age auto-populates next to Date of Birth.</b> When <b>Employed in the same Organization</b> is checked, Employee Code becomes recordable (optional) and <b>Grade</b> and <b>Location</b> auto-display from that relative\u2019s Employee Profile (mandatory when checked). Relationship LOV maintained in System Reference.'}],
+ spec:{pageType:'Interactive Grid (editable)',table:'PY_EMP_FAMILY',doc:'PERF0041_COMPANY_PROPERTY.docx — PERF0043 section',
+  comp:['Relationship LOV (System Reference)','Checkbox: Employed in same Organization &rarr; Grade + Location auto-display (mandatory when checked)','Age computed column next to DOB','Export to Excel'],
+  notes:['Employee Code of relative optional (not mandatory)','Feeds dependants for medical scheme / benefits modules']}},
+
+/* ---------- 6. PERF0044 Emergency Contact ---------- */
+{id:'f044',p:70,code:'PERF0044',group:'Employee File',title:'Emergency Contact',ctx:true,
+ buttons:[{t:'Cancel',fn:'cancel'},{t:'Save',cls:'hot',fn:'save'}],
+ regions:[
+  {kind:'grid',title:'Emergency Contacts',cols:[
+    {h:'Last Name'},{h:'First Name'},{h:'Address'},{h:'Relationship'},{h:'Phone'},{h:'Mobile'},{h:'Additional Mobile'},{h:'Email'}],
+   rows:[
+    ['RAMSAMY','Devanand','23, Royal Road, Beau Bassin','Spouse','+230 466 2145','+230 5822 4410','—','d.ramsamy@gmail.com'],
+    ['GOPAUL','Sarita','12, Ave des Manguiers, Quatre Bornes','Parent','—','+230 5714 6620','+230 5301 8874','—']],
+   note:'Per requirement: <b>Address 2 removed</b> (single consolidated address); Phone <b>not mandatory</b>; new optional fields <b>Additional Mobile</b> and <b>Email</b> (format validated if provided). Relationship LOV in System Reference. Date Created/By and Date Modified/By captured automatically.'}],
+ spec:{pageType:'Interactive Grid (editable)',table:'PY_EMP_EMERGENCY_CONTACT',doc:'PERF0041_COMPANY_PROPERTY.docx — PERF0044 section',
+  comp:['Last Name + First Name mandatory; Address single field (250–500 chars)','Relationship LOV — only active values selectable','Phone/Mobile stored VARCHAR2 (leading zeros, + codes)','Export to Excel'],
+  notes:['Email format validation only when provided','System audit columns non-editable']}},
+
+/* ---------- 7. PERF0041 Company Property ---------- */
+{id:'f041',p:60,code:'PERF0041',group:'Employee File',title:'Company Property',ctx:true,
+ buttons:[{t:'Cancel',fn:'cancel'},{t:'Save',cls:'hot',fn:'save'}],
+ regions:[
+  {kind:'grid',title:'Electronic Assets Assigned to Employee',cols:[
+    {h:'Property (LOV)'},{h:'Quantity',num:true},{h:'Serial Number'},{h:'Effective Date'},{h:'Return Date'},{h:'Purchase Status'},{h:'Purchase Date'},{h:'Amount (Rs)',num:true},{h:'Attachment'},{h:'Remarks'}],
+   rows:[
+    ['Laptop — Dell Latitude 5440','1','MU-IT-2023-0871','12/01/2024','—','&#9745; Purchased','25/06/2026','18,500.00','&#128206; invoice.pdf','Purchased on leaving at book value'],
+    ['Mobile Phone — Samsung A54','1','MU-IT-2024-0113','12/01/2024','—','&#9744;','—','—','—','—'],
+    ['Access Card — Head Office','1','AC-1245','03/02/2019','—','&#9744;','—','—','—','—']],
+   note:'New fields per requirement: <b>Remarks</b>, <b>Serial Number</b> (unique per asset; only hyphen/slash special chars), <b>Purchase Status</b> checkbox, <b>Purchase Date</b> and <b>Amount</b> (both mandatory when Purchased), <b>Attachment</b> (PDF/JPG/PNG). Property LOV maintained in System Reference.'}],
+ spec:{pageType:'Interactive Grid (editable, tabular APEX format)',table:'PY_EMP_PROPERTY',doc:'PERF0041_COMPANY_PROPERTY.docx',
+  comp:['Property LOV from System Reference','Conditional validation: Purchase Date + Amount mandatory when Purchase Status checked','Attachment upload (invoice/receipt) — PDF, JPG, PNG','Export to Excel in clear readable format'],
+  notes:['Read-only projection of this grid feeds the Leaving Service &rarr; Company Property tab (PPYF0171)','Serial Number uniqueness validated per asset']}},
+
+/* ---------- 8. PERF0070 Qualifications ---------- */
+{id:'f070',p:110,code:'PERF0070',group:'Employee File',title:'Recording of Qualification',nav:'Qualifications',ctx:true,
+ buttons:[{t:'Cancel',fn:'cancel'},{t:'Save',cls:'hot',fn:'save'}],
+ regions:[],
+ tabs:[
+  {label:'Qualifications',regions:[
+   {kind:'grid',title:'View Selected Employee Qualifications',createBtn:'qualif',noAdd:true,cols:[
+     {h:'Qualification Code'},{h:'Level'},{h:'Field / Description'},{h:'Institution'},{h:'Year',num:true},{h:'Date Awarded'},{h:'Additional'},{h:'Cert.'}],
+    rows:[
+     ['QF-DEG-01','Degree','BSc (Hons) Human Resource Mgmt','INS-001 — Univ. of Mauritius','2009','30/07/2009','No','&#128206;'],
+     ['QF-DIP-04','Diploma','Payroll Administration','INS-002 — Open Univ. of Mauritius','2014','12/12/2014','No','&#128206;']],
+    note:'<b>Create</b> opens a dedicated form (click it!). <b>Edit icon (&#9998;)</b> on each row opens the record for modification; <b>Apply Change (&#10003;)</b> validates, updates and confirms. <b>Delete (&#128465;)</b> prompts &ldquo;Are you sure you want to delete this record?&rdquo; and permanently removes on confirmation. Modified By / Date auto-captured. These Edit/Delete/Apply Change behaviours apply across all forms.'}]},
+  {label:'Qualification Details',regions:[
+   {kind:'grid',title:'Qualification Details — Subjects & Marks (for selected qualification)',cols:[
+     {h:'Subject'},{h:'Grade / Marks'},{h:'Remarks'}],
+    rows:[
+     ['Human Resource Management','A','Core module'],
+     ['Employment Law','B+','—'],
+     ['Organisational Behaviour','A-','—']],
+    note:'After creating the qualification record, click <b>Add Row</b> here to enter subjects and marks, then <b>Save</b>. Saved data appears immediately in this grid; audit columns auto-captured.'}]},
+  {label:'Maintain Institutions',regions:[
+   {kind:'grid',title:'Institutions (Reference Data)',cols:[
+     {h:'Code'},{h:'Description'},{h:'Type'},{h:'Country'},{h:'Date Created'},{h:'User Created'}],
+    rows:[
+     ['INS-001','University of Mauritius','University','Mauritius','14/02/2025','HR.ADMIN'],
+     ['INS-002','Open University of Mauritius','University','Mauritius','14/02/2025','HR.ADMIN'],
+     ['INS-014','SILDIA Academy','Training Centre','Mauritius','03/03/2026','SURYA.M']],
+    note:'Add Row inserts a new institution; Save validates and confirms; Reset clears unsaved data. Audit info (Date/User Created & Modified) captured automatically.'}]},
+  {label:'Maintain Qualification Codes',regions:[
+   {kind:'grid',title:'Qualification Codes (Reference Data)',cols:[
+     {h:'Code'},{h:'Description'},{h:'Level'},{h:'Type'}],
+    rows:[
+     ['QF-CRT-11','Certificate','Certificate','Technical'],
+     ['QF-DIP-04','Diploma','Diploma','Professional'],
+     ['QF-DEG-01','Bachelor Degree (Hons)','Degree','Academic'],
+     ['QF-MST-02','Master Degree','Master\u2019s','Academic']]}]}],
+ spec:{pageType:'Tabbed: view grid + Create/Edit modal form + Qualification Details + 2 reference tabs',table:'PY_EMP_QUALIFICATION + PY_QUALIF_DETAIL + PY_REF_INSTITUTION + PY_REF_QUALIF_CODE',doc:'PERF0070-_RECORDING_OF_QUALIFICATION.docx',
+  comp:['Create form fields: Institution Code*, Level*, Type*, Qualification Code*, Award Country*, Year*, Date Awarded*, Acquisition Mode, Start/End, Duration Flag + Duration, Full Time Y/N, Normal/Additional flag, Remarks','LOVs display only active, valid entries','Employee section improvement: Sector/Department/Section/Location auto-populated; leavers &rarr; view-only with message + distinct background'],
+  notes:['Confirmation on Create: &ldquo;Record created successfully&rdquo;','Date validation: End Date must be later than Start Date','Mandatory fields shown with lighter colour indicator']}},
+
+/* ---------- 9. PERF0080 Training ---------- */
+{id:'f080',p:120,code:'PERF0080',group:'Employee File',title:'Recording of Training',nav:'Training',ctx:true,hook:'trainingHook',
+ buttons:[{t:'Cancel',fn:'cancel'},{t:'Save',cls:'hot',fn:'save'}],
+ regions:[],
+ tabs:[
+  {label:'Training',regions:[
+   {kind:'grid',title:'Training Records',cols:[
+     {h:'Course Code'},{h:'Description'},{h:'Training Type'},{h:'Start Date'},{h:'End Date'},{h:'Authority'},{h:'Location'},{h:'Sponsorship Scheme'},{h:'Reference No.'},{h:'Institution'},{h:'Remarks'}],
+    rows:[
+     ['CRS-114','Workers\u2019 Rights Act 2019 — Update','Seminar','14/03/2025','14/03/2025','MEF','Eb\u00e8ne','Own Cost','TRN-2025-031','MEF Institute','—'],
+     ['CRS-208','Port Crane Safety Certification','Workshop','02/06/2025','04/06/2025','CHCL H&S','MCT','Sponsored','TRN-2025-088','SILDIA Academy','Recertification'],
+     ['CRS-311','HRMS End-User Training','In-house','19/01/2026','20/01/2026','CHCL HR','Head Office','Procurement Contract','TRN-2026-004','SIL','—']],
+    note:'<b>Sponsorship Scheme</b> column added next to Location — LOV in Reference: Sponsored, Own Cost, Bilateral Agreement, Procurement Contract. Selecting a course drives the Feedback, Allowances and Cost tabs.'}]},
+  {label:'Feedback Details',regions:[
+   {kind:'form',title:'Feedback I — Course',fields:[
+     {label:'Feedback Response',type:'textarea',value:'Well structured and directly relevant to daily crane operations.',span:12},
+     {label:'Enjoy Course',type:'select',value:'Very Satisfied',opts:['Very Satisfied','Satisfied','Neutral','Dissatisfied'],span:3},
+     {label:'Meet Requirements',type:'select',value:'Yes — Fully',opts:['Yes — Fully','Partially','No'],span:3},
+     {label:'Training Facilities',type:'select',value:'Good',opts:['Excellent','Good','Average','Poor'],span:3},
+     {label:'Course Efficiency',type:'select',value:'Effective',opts:['Highly Effective','Effective','Moderate','Low'],span:3},
+     {label:'Document Explanation',type:'textarea',value:'Handouts clear; digital copies shared.',span:12}]},
+   {kind:'form',title:'Feedback II — Instructor',fields:[
+     {label:'Doc. Hands On',type:'select',value:'Yes',opts:['Yes','No'],span:2},
+     {label:'Instructor Explanation',type:'select',value:'Clear',opts:['Very Clear','Clear','Average','Unclear'],span:2},
+     {label:'Instructor Answer',type:'select',value:'Good',opts:['Excellent','Good','Average','Poor'],span:2},
+     {label:'Subject Mastery',type:'select',value:'Excellent',opts:['Excellent','Good','Average','Poor'],span:2},
+     {label:'Instructor Helpfulness',type:'select',value:'Good',opts:['Excellent','Good','Average','Poor'],span:2},
+     {label:'General Comments',type:'textarea',value:'Recommend refresher session in 12 months.',span:12}]}]},
+  {label:'Training Allowances Details',regions:[
+   {kind:'grid',title:'Allowances (posted to payroll input)',cols:[
+     {h:'PDB Type'},{h:'PDB Code'},{h:'Fin. Level Type'},{h:'Amount (Rs)',num:true},{h:'Remarks'}],
+    rows:[
+     ['AL','TRALL','Local','1,050.00','Meal allowance — 3 days'],
+     ['AL','TRTPT','Local','900.00','Transport allowance — 3 days']],
+    note:'Fin. Level Type classifies Local / Overseas. Created/Modified By &amp; Date captured automatically.'}]},
+  {label:'Training Cost',regions:[
+   {kind:'form',title:'Cost Breakdown — Total auto-calculated',fields:[
+     {label:'Course Reg. Fee',value:'12,800.00',id:'c1',inp:'costInput',span:2},
+     {label:'Cost of Air Ticket',value:'0.00',id:'c2',inp:'costInput',span:2},
+     {label:'Per Diem',value:'1,050.00',id:'c3',inp:'costInput',span:2},
+     {label:'Travel Insurance',value:'0.00',id:'c4',inp:'costInput',span:2},
+     {label:'Entertainment Allowance',value:'0.00',id:'c5',inp:'costInput',span:2},
+     {label:'Visa',value:'0.00',id:'c6',inp:'costInput',span:2},
+     {label:'Others',value:'900.00',id:'c7',inp:'costInput',span:2},
+     {label:'Total (auto)',value:'',id:'cost_total',ro:true,span:3}],
+    note:'<b>&ldquo;Subsistence Allowance&rdquo; renamed to &ldquo;Per Diem&rdquo;</b> per improvement. Edit any amount — the Total recomputes live.'},
+   {kind:'form',title:'HRDC Refund (new section)',fields:[
+     {label:'HRDC Refund',type:'check',cklabel:'Case involves an HRDC Refund',id:'hrdc_ck',chg:'hrdcChg',span:4},
+     {label:'Date HRDC Submitted Amount to CHCL',value:'',id:'h1',span:3},
+     {label:'Date Amount Received',value:'',id:'h2',span:2},
+     {label:'Amount Received (Rs)',value:'',id:'h3',span:2},
+     {label:'Upload Document',type:'file',id:'h4',span:1}],
+    note:'Tick the HRDC Refund checkbox to reveal the refund fields and document upload.'}]}],
+ spec:{pageType:'Tabbed: Training / Feedback I & II / Allowances / Cost + HRDC Refund',table:'PY_EMP_TRAINING + PY_TRAINING_FEEDBACK + PY_TRAINING_ALLOWANCE + PY_TRAINING_COST',doc:'PERF0080-_RECORDING_OF_TRAINING.docx',
+  comp:['Training grid fields per data dictionary incl. Authority, Reference No., Institution (Institution Master), Sponsorship Scheme LOV','Feedback I (course) + Feedback II (instructor) rating sets','Cost: Total auto-calculated; Per Diem rename applied','HRDC Refund: checkbox + Date Submitted to CHCL + Date Received + Amount Received + document upload'],
+  notes:['Employee header fields (Code, NID, Title, Surname, Firstname) auto-populated','Start/End dates mandatory; audit columns automatic']}},
+
+/* ---------- 10. PERF0170 Disciplinary Cases ---------- */
+{id:'f170',p:40,code:'PERF0170',group:'Conduct & Welfare',title:'Maintain Disciplinary Cases',nav:'Disciplinary Cases',ctx:true,hook:'discHook',
+ buttons:[{t:'Cancel',fn:'cancel'},{t:'Save',cls:'hot',fn:'save'}],
+ regions:[],
+ tabs:[
+  {label:'Employee Details',regions:[
+   {kind:'form',title:'Employee Details (reference view — read-only)',fields:[
+     {label:'Employee Code',type:'select',value:'001245 — RAMSAMY Anjali Devi',opts:['001245 — RAMSAMY Anjali Devi','001312 — BEEHARRY Kavish','000987 — CHAN KWONG Mei Ling'],req:true,span:4},
+     {label:'Employee NID',type:'ro',value:'A1509872416389',span:2},
+     {label:'Title',type:'ro',value:'Mrs',span:1},
+     {label:'Surname',type:'ro',value:'RAMSAMY',span:2},
+     {label:'First name',type:'ro',value:'Anjali Devi',span:3},
+     {label:'Department',type:'ro',value:'Human Resources',span:3},
+     {label:'Position',type:'ro',value:'Payroll Officer',span:3},
+     {label:'Sector',type:'ro',value:'Corporate Services',span:2},
+     {label:'Section',type:'ro',value:'Payroll',span:2},
+     {label:'Location',type:'ro',value:'Head Office',span:2}],
+    note:'Employee selection mandatory before case creation. All fields fetched real-time from Employee Master and read-only — updates only via Employee Management module.'}]},
+  {label:'Disciplinary Summary',regions:[
+   {kind:'form',title:'Disciplinary Summary',fields:[
+     {label:'Interdiction Date',value:'10/02/2026',span:2},
+     {label:'Reinstatement Date',value:'',span:2},
+     {label:'Date of Hearing',value:'10/07/2026',req:true,span:2},
+     {label:'Status',type:'select',value:'Hearing Scheduled',opts:['Reported','Under Investigation','Hearing Scheduled','Decided','Closed'],req:true,span:3},
+     {label:'Termination Date of Employment',value:'',span:3}],
+    note:'Removed per requirement: <b>Date Sub. by Manager, Date Sub. to Ministry, Arrears</b>. <b>Termination Date of Employment</b> is informational only — actual termination is processed in PPYF0171 (no automatic payroll or status update triggered).'}]},
+  {label:'Offence Details (Charges)',regions:[
+   {kind:'grid',title:'Charges — one or multiple offence records per case',cols:[
+     {h:'Charge (Offence Code)'},{h:'Findings'},{h:'Offence Date'},{h:'Witnesses'},{h:'Place'},{h:'Remarks'}],
+    rows:[
+     ['CON-01 — Refusal of lawful instruction','FND-01 — Substantiated','06/02/2026','S. Bhugaloo; M. Chady','Head Office','Statement on file'],
+     ['CON-04 — Abusive language','FND-03 — Partially substantiated','06/02/2026','S. Bhugaloo','Head Office','—']],
+    note:'Charge selected from <b>LOV sourced from PERF0172 (Maintenance of Offences)</b> — no free text. Findings LOV from System Reference. Offence Date cannot be future dated. Place LOV from System Reference / Master.'}]},
+  {label:'Hearing',regions:[
+   {kind:'grid',title:'Disciplinary Hearing — Panel Members (multiple per hearing)',cols:[
+     {h:'Title'},{h:'Surname'},{h:'Firstname'},{h:'Role'},{h:'Remarks'}],
+    rows:[
+     ['Mr','SEETUL','Kavi','Chairperson','—'],
+     ['Mrs','CHADY','Meera','HR Representative','Secretary to panel'],
+     ['Mr','COOPAN','Prakash','Legal Counselor','Union-nominated']],
+    note:'Per GAD: Title (LOV, mandatory), Surname* and Firstname* (cannot be blank), <b>Role selected from reference table</b> — e.g. Chairperson, Legal Counselor, HR Representative — and optional multi-line Remarks. The Date of Hearing itself is captured in the Disciplinary Summary tab. Records multiple members who participated in the hearing.'}]},
+  {label:'Decision',regions:[
+   {kind:'form',title:'Decision of Disciplinary Hearing',fields:[
+     {label:'Decision (details + final outcome)',type:'textarea',rows:5,value:'',req:true,span:12}],
+    note:'Multi-line, long-form with scrolling. Cannot be blank when finalising the case. <b>Becomes read-only once the case is finalised/closed.</b> Retrievable whenever the case is opened.'}]},
+  {label:'Action Taken',regions:[
+   {kind:'grid',title:'Actions Taken — one or multiple entries per case',cols:[
+     {h:'Action Taken'},{h:'Date'},{h:'Details'}],
+    rows:[
+     ['Statement recorded','09/02/2026','Supervisor + 2 colleagues'],
+     ['Charge sheet issued','20/02/2026','Delivered by hand; acknowledged']],
+    note:'Action Taken from LOV (System Reference). Rows deletable prior to case finalisation, subject to role. All entries and remarks become read-only once the case is finalised/closed.'},
+   {kind:'form',title:'Remarks (overall actions)',fields:[
+     {label:'Remarks',type:'textarea',rows:2,value:'Hearing notice served 25/06/2026 with union representation confirmed.',span:12}]}]},
+  {label:'Interdiction Details',regions:[
+   {kind:'form',title:'Interdiction',fields:[
+     {label:'Interdicted',type:'check',cklabel:'Employee is interdicted',on:true,chg:'interdChg',span:3},
+     {label:'Interdiction Start Date',value:'10/02/2026',req:true,id:'int_start',span:2},
+     {label:'Interdiction End Date',value:'',span:2},
+     {label:'Reference of Letter',value:'CHCL/HR/INT/2026-03',span:3},
+     {label:'Withheld Increment Flag',type:'check',cklabel:'Increment withheld',on:true,span:2},
+     {label:'Folio No in PF',value:'PF-1245/88',span:3}],
+    note:'When <b>Interdicted</b> is checked, Start Date becomes mandatory (toggle the checkbox to see the indicator change). End Date, if entered, must be &ge; Start Date. Field renamed to <b>&ldquo;Folio No in PF&rdquo;</b>. All fields read-only after case closure; Withheld Increment changes are audit-logged.'}]},
+  {label:'Upload Documents',regions:[
+   {kind:'form',title:'Upload a Document',fields:[
+     {label:'Document Type',type:'select',value:'Charge Sheet',opts:['Charge Sheet','Witness Statement','Notification Letter','Minutes of Hearing','Interdiction Letter'],req:true,span:3},
+     {label:'Remarks',value:'',span:5},
+     {label:'File (PDF / JPG / PNG only)',type:'file',span:2}],
+    hbtns:'<button class="btn sm hot" onclick="docUpload(CURRENT_SCREEN._docUid)">Upload</button>'},
+   {kind:'grid',title:'Uploaded Documents',rowActions:false,noAdd:true,cols:[
+     {h:'File Name'},{h:'Date Uploaded'},{h:'Uploaded By'},{h:'Type'},{h:'Remarks'},{h:'Actions'}],
+    rows:[
+     ['DC-2026-003_charge_sheet.pdf','20/02/2026','V.RAMDIN','Charge Sheet','—','<div class="rowact"><button title="Download" onclick="toast(\'&#128229; Document downloaded\')">&#8681;</button><button title="Delete" onclick="rowDel(this)">&#128465;</button></div>'],
+     ['statement_bhugaloo.pdf','12/02/2026','V.RAMDIN','Witness Statement','—','<div class="rowact"><button title="Download" onclick="toast(\'&#128229; Document downloaded\')">&#8681;</button><button title="Delete" onclick="rowDel(this)">&#128465;</button></div>']],
+    note:'Formats restricted to PDF/JPG/PNG. Delete disabled once the case is finalised/closed (unless admin). Upload/Delete audit-logged: User ID, Date &amp; Time, Action, file name, document type. Click <b>Upload</b> above to add a document to this list.'}]}],
+ spec:{pageType:'Case page with top navigation tabs (Ministry of Labour tab REMOVED)',table:'PY_DISCIPLINARY_CASE (+ _CHARGE, _ACTION, _INTERDICTION, _DOCUMENT)',doc:'PERF0170-_MAINTAIN_DISCIPLINARY_CASES.docx',
+  comp:['Navigation: Employee Details / Disciplinary Summary / Offence Details / Hearing / Decision / Action Taken / Interdiction Details / Upload Documents','Hearing tab = panel-members grid (Title LOV, Surname*, Firstname*, Role from reference table — Chairperson / Legal Counselor / HR Representative, Remarks)','Charges LOV sourced from PERF0172; Findings + Place from System Reference','Decision multi-line; locked on closure — all tabs become read-only on finalisation'],
+  notes:['Termination Date of Employment is informational; actual processing in PPYF0171','Interdicted checkbox drives mandatory Start Date; End &ge; Start validation','Offence records maintained in PERF0172; disciplinary action managed here']}},
+
+/* ---------- 11. PERF0172 Maintenance of Offences ---------- */
+{id:'f172',p:41,code:'PERF0172',group:'Conduct & Welfare',title:'Maintenance of Offences',nav:'Offences',ctx:true,leftMsg:'This employee has left the organization. Creation or modification of offence records is not permitted.',
+ buttons:[{t:'Cancel',fn:'cancel'},{t:'Save',cls:'hot',fn:'save'}],
+ regions:[],
+ tabs:[
+  {label:'Offences',regions:[
+   {kind:'grid',title:'Offence Records',createBtn:'offence',noAdd:true,cols:[
+     {h:'Offence Date'},{h:'Charges'},{h:'Findings (code — description)'},{h:'Action Taken'},{h:'Action Date'},{h:'Attachment'},{h:'Remarks'}],
+    rows:[
+     ['28/06/2024','ATT-03 — Absence without leave','FND-01 — Substantiated','Written Warning','21/07/2024','&#128206; warning.pdf','3rd instance'],
+     ['06/02/2026','CON-01 — Refusal of lawful instruction','FND-03 — Partially substantiated','Referred to Disciplinary Case','09/02/2026','&#128206; statement.pdf','Case DC-2026-003']],
+    note:'<b>Improvement applied:</b> grid Add Row replaced by <b>Create</b> and row-level <b>Edit</b> actions, each opening a dedicated form (click Create to try it). On save the grid refreshes with the new record; Date Modified / User Modified auto-captured. When a Findings value is selected from the LOV, its description displays alongside the code.'}]},
+  {label:'Offence Code',regions:[
+   {kind:'grid',title:'Maintain Reference Codes (re-uses PPYF0120 — Maintain Offence Codes)',cols:[
+     {h:'Offence Code'},{h:'Description'},{h:'Date Created'},{h:'Created By'},{h:'Date Modified'},{h:'Modified By'}],
+    rows:[
+     ['ATT-03','Absence without leave','14/02/2025','HR.ADMIN','—','—'],
+     ['CON-01','Refusal to carry out lawful instruction','14/02/2025','HR.ADMIN','—','—'],
+     ['CON-04','Use of abusive language towards a superior','14/02/2025','HR.ADMIN','10/03/2026','SURYA.M'],
+     ['SAF-02','Breach of safety rules','02/04/2026','SURYA.M','—','—']],
+    note:'Offence Code and Description are mandatory; <b>Offence Code must be unique</b> (duplicate blocked with error). Once a code is referenced in disciplinary cases, the code itself is read-only — only the Description may be updated; physical deletion of a referenced code is not allowed. Data here feeds the Charges LOV in PERF0170.'}]},
+  {label:'Query Offences',regions:[
+   {kind:'form',title:'Selection Criteria',fields:[
+     {label:'Date From',value:'01/01/2026',span:2},{label:'Date To',value:'30/06/2026',span:2},
+     {label:'Sector',type:'select',value:'— All —',opts:['— All —','Corporate Services','Port Operations'],span:2},
+     {label:'Department',type:'select',value:'— All —',opts:['— All —','Human Resources','Operations','Finance'],span:2},
+     {label:'Section',type:'select',value:'— All —',opts:['— All —','Payroll','Logistics'],span:2},
+     {label:'Location',type:'select',value:'— All —',opts:['— All —','Head Office','MCT','MPT'],span:2}]},
+   {kind:'grid',ir:true,title:'Offences — Query Results',cols:[
+     {h:'Emp Code'},{h:'Name'},{h:'Offence Date'},{h:'Charges'},{h:'Findings'},{h:'Action Taken'},{h:'Location'}],
+    rows:[
+     ['001245','RAMSAMY Anjali Devi','06/02/2026','CON-01','Partially substantiated','Referred to Disciplinary Case','Head Office'],
+     ['001458','DOORGAH Yashvin','15/03/2026','SAF-02','Substantiated','Verbal Warning','MCT']],
+    note:'New query form per improvement — retrieval by Date From/To, Sector, Department, Section, Location; export to Excel in a clear readable format.'}]}],
+ spec:{pageType:'Tabbed: Offences (Create/Edit forms) + Offence Code reference + Query',table:'PY_EMP_OFFENCE + PY_OFFENCE_CODES (PPYF0120)',doc:'PERF0041_COMPANY_PROPERTY.docx — PERF0172 section',
+  comp:['Create button &rarr; dedicated form: Offence Date, Charges, Action Taken, Findings, Action Date, Remarks, Filename, Attachment; mandatory validation before save','Employee section: First Name + Surname together, NID removed, bold non-editable, Sector/Department/Section/Location auto-populated','Leavers: Create/Edit disabled with message; panel shown with distinct background colour'],
+  notes:['Validation: End Date always later than Start Date; record not saved until corrected','Mandatory fields displayed with lighter colour indicator','Path: Employee Management &gt; Maintenance of Employee &gt; Offences']}},
+
+/* ---------- 12. PERF0160 Injury Details ---------- */
+{id:'f160',p:50,code:'PERF0160',group:'Conduct & Welfare',title:'Maintenance of Injury Details',nav:'Injury Details',ctx:false,hook:'reportingHook',
+ buttons:[{t:'CHCL Industrial Injury Report',fn:'rptCHCLInjury'},{t:'Cancel',fn:'cancel'},{t:'Save',cls:'hot',fn:'save'}],
+ regions:[
+  {kind:'form',title:'Section — Employee Information (auto-fetched, read-only)',fields:[
+    {label:'Employee Code',type:'select',value:'001245 — RAMSAMY Anjali Devi',opts:['001245 — RAMSAMY Anjali Devi','001312 — BEEHARRY Kavish','000987 — CHAN KWONG Mei Ling'],req:true,span:4},
+    {label:'Employee NID',type:'ro',value:'A1509872416389',span:2},
+    {label:'Title',type:'ro',value:'Mrs',span:1},
+    {label:'First Name / Surname',type:'ro',value:'Anjali Devi RAMSAMY',span:3},
+    {label:'Grade',type:'ro',value:'Payroll Officer (G07)',span:2},
+    {label:'Basic Salary',type:'ro',value:'Rs 48,500.00',span:2},
+    {label:'Gross Salary',type:'ro',value:'Rs 57,700.00',span:2},
+    {label:'Address',type:'ro',value:'23, Royal Road, Beau Bassin',span:3},
+    {label:'DOB (Age)',type:'ro',value:'15/09/1987 (38 yrs)',span:2},
+    {label:'Marital Status',type:'ro',value:'Married',span:2},
+    {label:'Date Joined Service',type:'ro',value:'03/02/2019',span:2},
+    {label:'Sector',type:'ro',value:'Corporate Services',span:2},
+    {label:'Department',type:'ro',value:'Human Resources',span:2},
+    {label:'Section',type:'ro',value:'Payroll',span:2},
+    {label:'Location',type:'ro',value:'Head Office',span:2}]},
+  {kind:'form',title:'Section — Injury Details',fields:[
+    {label:'Case Reference No. (auto YYYY/Serial)',type:'ro',value:'2026/0113',span:2},
+    {label:'Date and Time (DD/MM/YYYY HH24:MI)',value:'17/04/2026 14:35',req:true,span:3},
+    {label:'Work Location Type',type:'radio',value:'At Work',opts:['At Work','Outside Work'],chg:'worklocChg',req:true,span:3},
+    {label:'Place (dependent LOV — System Reference)',type:'select',value:'MCT',opts:['MCT','MPT','Head Office'],req:true,span:2,id:'inj_place'},
+    {label:'Auto Notification Trigger Level',type:'select',value:'HSO',opts:['Supervisor','HSO','HR','Admin'],req:true,span:2},
+    {label:'Description',type:'textarea',rows:2,value:'Employee slipped on wet surface while moving cartons; fell on right side.',req:true,span:12}],
+   note:'<b>Try it:</b> switch Work Location Type — the Place LOV swaps between At-Work values (MCT, MPT, Head Office) and Outside-Work values (On Road, Home, Others); each set never shows the other\u2019s options. Field renamed <b>Description</b> (from Brief Description); Accident/Injury Type field removed per improvement. Case Reference No auto-generates on save and tracks the case across all tabs.'}],
+ tabs:[
+  {label:'Further Injury Details',regions:[
+   {kind:'form',title:'Further Injury Details',fields:[
+     {label:'Type of Injury',type:'select',value:'Hand',opts:['Back','Upper Back','Hand','Nose','Legs','Ears','Lower Limb'],req:true,span:2},
+     {label:'Age @ Injury (auto, snapshot)',type:'ro',value:'38',span:2},
+     {label:'Severity of Injury',type:'select',value:'Significant (Line Manager investigation)',opts:['Minor (No investigation required)','Significant (Line Manager investigation)','Serious (Internal H&S / Operations investigation)'],req:true,span:4},
+     {label:'Reported By',value:'S. Bhugaloo',req:true,span:2},
+     {label:'Date Reported',value:'17/04/2026',req:true,span:2},
+     {label:'Treatment Given',type:'select',value:'First Aid',opts:['None','First Aid','MI Room','Ambulance','Hospital / Private Clinic'],span:2}],
+    note:'Age @ Injury auto-calculated (Accident Date − DOB), read-only snapshot. Severity LOV drives the investigation route. Date Reported cannot be future and must be &ge; Accident Date; Reported By alphabetic only (hyphen/apostrophe allowed).'}]},
+  {label:'Details of Reporting',regions:[
+   {kind:'form',title:'External Entities Notified',fields:[
+     {label:'Sicom',type:'check',cklabel:'Notified',on:true,span:2},
+     {label:'Social Security',type:'check',cklabel:'Notified',on:true,span:2},
+     {label:'Ministry of Labour',type:'check',cklabel:'Notified',on:true,span:2},
+     {label:'Others',type:'check',cklabel:'Notified',chg:'othersChg',span:2},
+     {label:'Remarks (Other Entities) — visible & mandatory when Others = Yes',value:'',id:'oth_rem',span:4}],
+    note:'<b>Try it:</b> tick <b>Others</b> — the Remarks field appears and becomes mandatory.'},
+   {kind:'grid',title:'Medical Certificates (multiple per injury)',cols:[
+     {h:'MC Received'},{h:'Date MC Received'},{h:'Date Issued by Doctor'},{h:'Leave From'},{h:'Leave To'},{h:'No. of Leaves (auto)',num:true},{h:'Type of Leave'}],
+    rows:[
+     ['Yes','18/04/2026','18/04/2026','18/04/2026','24/04/2026','7','Injury Leave'],
+     ['Yes','25/04/2026','24/04/2026','25/04/2026','26/04/2026','2','Sick Leave']],
+    note:'No. of Leaves auto-computed from Date From/To (validated To &ge; From). Type of Leave defaults to Sick Leave; only authorized users may change to Injury Leave. MC dates mandatory when MC Received = Yes.'},
+   {kind:'html',title:'Injury / Sick Leave Approval & Leave Module Update',
+    html:'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">'
+     +'<button class="btn pri" onclick="approveLeave()">Approved Leave</button>'
+     +'<button class="btn" id="btnUpdLeave" disabled onclick="updLeave()">Update Leave Module</button>'
+     +'<button class="btn" onclick="rptParticulars()">Generate Particulars of Industrial Injury Form</button>'
+     +'<span style="font-size:11.5px;color:var(--mut)">Update Leave Module is <b>disabled by default</b> — enabled only after approval in the Injury Workflow. Try clicking Approved Leave first.</span></div>',
+    note:'Audit log on update: User, Date/Time, Date From, Date To, Type of Leave, No. of Leaves updated. Leave code selected from Leave Module Setup.'}]},
+  {label:'Details of Insurance Claims',regions:[
+   {kind:'form',title:'Insurance Claim (edit restricted to Registry / Administration — HR & HSO view-only)',fields:[
+     {label:'Date Claim Lodged',value:'25/04/2026',req:true,span:2},
+     {label:'Date Claim Settled',value:'',span:2},
+     {label:'Insurance Amt Claim (MUR)',value:'18,400.00',req:true,span:2},
+     {label:'Insurance Amt Paid (to employee)',value:'',span:2},
+     {label:'Allowance (MUR)',value:'0.00',span:2},
+     {label:'Claim Status',type:'select',value:'Pending',opts:['Pending','Approved','Settled','Rejected'],req:true,span:2},
+     {label:'Claim Item',type:'select',value:'Temporary Total Disablement (TTD)',opts:['Temporary Total Disablement (TTD)','Permanent Partial Disablement (PPD)','Permanent Total Disablement (PTD)','Medical Expenses'],req:true,span:4}],
+    note:'Date Claim Settled + Amt Paid mandatory when Status = Settled; Settled date &ge; Lodged date; Amt Paid cannot exceed amount received from insurer. LOVs maintained in Reference Module.'},
+   {kind:'grid',title:'Claim Discharge Details (multiple cheques per claim)',cols:[
+     {h:'Date Claim Submitted'},{h:'Claim Amount (MUR)',num:true},{h:'Cheque Date'},{h:'Cheque Number'},{h:'Received On'},{h:'Discharge'},{h:'Remarks'}],
+    rows:[
+     ['25/04/2026','7,200.00','20/05/2026','000841225','26/05/2026','Partial','Workmen\u2019s Comp — 1st cheque'],
+     ['25/04/2026','4,100.00','18/06/2026','000842190','22/06/2026','Partial','Medical expenses reimbursement']],
+    note:'The system allows more than one cheque against the same claim.'},
+   {kind:'html',title:'Statutory Report',html:'<button class="btn" onclick="rptAccident()">Generate Accident Report Form (Workmen\u2019s Compensation / Employer\u2019s Liability / Personal Accident)</button>'}]},
+  {label:'Injury Remarks',regions:[
+   {kind:'grid',title:'Case Remarks Log',cols:[
+     {h:'Date'},{h:'Entered By (system)'},{h:'Remarks'}],
+    rows:[
+     ['26/04/2026','V.RAMDIN','Insurance claims lodged; employee contacted for follow-up.'],
+     ['18/04/2026','S.BHUGALOO','Area inspected; cleaning contractor notified of signage breach.']],
+    note:'Entered By auto-populated from logged-in user, non-editable. Remarks mandatory, up to 2000 characters; Date defaults to system date and cannot be future.'}]},
+  {label:'Other Injury Remarks (Documents)',regions:[
+   {kind:'grid',title:'Injury Documents',cols:[
+     {h:'Document Type'},{h:'Date'},{h:'Reply Date'},{h:'Reply Ref.'},{h:'Filename'},{h:'Remarks'}],
+    rows:[
+     ['Medical Certificate','18/04/2026','—','—','&#128206; mc_ramsamy_1804.pdf','Wellkin — 7 days'],
+     ['Ministry Reply','19/04/2026','28/04/2026','MOL/2026/0441','&#128206; mol_ack.pdf','Acknowledgement'],
+     ['Claim Form','25/04/2026','—','—','&#128206; sicom_claim.pdf','GPA-88213']],
+    note:'Document Type LOV from Reference module (active values only). Files PDF/JPG/PNG; system stores original + unique generated name.'}]},
+  {label:'Medical Visits',regions:[
+   {kind:'grid',title:'Medical Visits (sorted latest first)',cols:[
+     {h:'Date'},{h:'Doctor Info'},{h:'Approved By'},{h:'Remarks'}],
+    rows:[
+     ['24/04/2026','Dr A. Bhewa — Wellkin Hospital','HR Manager','Review — fit for light duties'],
+     ['17/04/2026','Dr A. Bhewa — Wellkin Hospital A&E','—','Initial consultation & X-ray']],
+    note:'Multiple visits per injury case; Add/Edit/Delete subject to role and injury status; Entered By + Date/Time Created captured.'}]},
+  {label:'Witness',regions:[
+   {kind:'grid',title:'Witnesses',cols:[
+     {h:'National ID No.'},{h:'Name'},{h:'Address'},{h:'Phone'}],
+    rows:[
+     ['C2811880194532','CHAN KWONG Mei Ling','14, Ave des Manguiers, Port Louis','+230 5744 1189'],
+     ['P0303900112864','J. PERRINE','21, Camp Chapelon, Port Louis','+230 5744 2210']],
+    note:'Duplicate National ID within the same injury case is not allowed. All four fields mandatory.'}]},
+  {label:'Committee Members',regions:[
+   {kind:'grid',title:'Committee Members (per committee session)',cols:[
+     {h:'Date'},{h:'Name'}],
+    rows:[
+     ['30/04/2026','R. Gopee — Safety Officer (Chair)'],
+     ['30/04/2026','S. Bhugaloo — Operations'],
+     ['30/04/2026','P. Coopan — Workers\u2019 Representative']],
+    note:'Multiple members per session; duplicate Name + Date within the same case not allowed. Edit/Delete restricted once case Closed (admin only). Full audit columns captured.'}]},
+  {label:'Investigation',regions:[
+   {kind:'grid',title:'Investigation',cols:[
+     {h:'Date'},{h:'Name (Investigating Officer)'},{h:'Recommendation'},{h:'Status'}],
+    rows:[
+     ['28/04/2026','R. Gopee — Safety Officer','Anti-slip mats installed; contractor SLA amended to require immediate signage; toolbox talk held.','Completed']],
+    note:'Recommendation mandatory when Status = Completed or Closed (max 3000 chars). Status LOV: Pending / Completed / Closed (default Pending). Date cannot precede case registration.'},
+   {kind:'html',title:'Approval Workflow — Injury/Sick Leave (configured in Admin Module)',
+    html:'<div class="tblwrap"><table class="ig"><thead><tr><th>Assigned Role</th><th>Task</th></tr></thead><tbody>'
+     +'<tr><td>Supervisor / Engineer / Technicians</td><td>Complete Employee Mgmt, Injury Details &amp; Further Injury Details &middot; Generate CHCL Industrial Injury Report &middot; Trigger workflow to notify HSO</td></tr>'
+     +'<tr><td>Health &amp; Safety / MI Room</td><td>Review &amp; validate Injury sections &middot; Complete Reporting + Medical Certificate &middot; Generate Particulars of Industrial Injury &middot; Notify HR (leave approval) + Admin (insurance)</td></tr>'
+     +'<tr><td>HR</td><td>Approve the Leaves &middot; Process Update Leave Module once approved</td></tr>'
+     +'<tr><td>Admin</td><td>Complete &amp; manage Insurance section &middot; Generate Accident Report Form</td></tr>'
+     +'</tbody></table></div>',
+    note:'Workflow levels configurable in the Admin module (Level 1, Level 2, Final); injury leave routed through the workflow before it can update the Leave Module.'}]}],
+ spec:{pageType:'Employee Info + Injury Details sections, 8 TABs, role-based workflow, 3 statutory reports',table:'PY_INJURY_MASTER (+ _MC, _CLAIM, _DISCHARGE, _REMARK, _DOC, _MEDVISIT, _WITNESS, _COMMITTEE, _INVESTIGATION)',doc:'Maintenance_of_Injury_Details.docx',
+  comp:['Dependent Place LOV: At Work (MCT/MPT/Head Office) vs Outside Work (On Road/Home/Others) — mutually exclusive','Case Reference No auto YYYY/Serial, used across all tabs','Update Leave Module gated on Injury Workflow approval; full audit log on update','Insurance tab edit = Registry (Administration) only; HR/HSO view'],
+  notes:['Injury leave on full pay when officer acted per rules and accident not due to intentional negligence','Form PERF0161 serves the same function — development refers to PERF0160','Reports: CHCL Industrial Injury Report, Particulars of Industrial Injury (Ministry), Accident Report Form (Workmen\u2019s Comp) — all generated from system-maintained data']}},
+
+/* ---------- 13. Query Injury Details ---------- */
+{id:'f160q',p:51,code:'PERF0160-Q',group:'Conduct & Welfare',title:'Query Injury Details',nav:'Query Injury Details',ctx:false,
+ buttons:[{t:'Export to Excel',fn:'export'},{t:'Reset',fn:'cancel'}],
+ regions:[
+  {kind:'grid',ir:true,title:'Injury Cases — Query',cols:[
+    {h:'Date of Notification'},{h:'Date of Accident'},{h:'Surname'},{h:'Other Names'},{h:'Grade'},{h:'Detail of Accident'},{h:'Injury Sustained'},{h:'Action Taken'},{h:'Injury Leaves'},{h:'Status'},{h:'Remarks'}],
+   rows:[
+    ['17/04/2026','17/04/2026','RAMSAMY','Anjali Devi','Payroll Officer','Slipped on wet surface, loading bay','Sprain right wrist; contusion hip','First Aid; hospital referral','7 days (18–24/04)','Pending Approval','Claims lodged'],
+    ['02/03/2026','02/03/2026','DOORGAH','Yashvin','Maintenance Technician','Manual handling — plant room','Lower back strain','MI Room; physio','3 days','Closed','—'],
+    ['15/01/2026','14/01/2026','CHAN KWONG','Mei Ling','Logistics Coordinator','Trip on kerb, car park','Minor abrasion','First Aid','—','Closed','No leave taken']],
+   note:'Columns exactly per requirement: Date of Notification, Date of Accident, Surname, Other Names, Grade, Detail of Accident, Injury Sustained, Action Taken, Injury Leaves, Status (LOV), Remarks — with export to Excel.'}],
+ spec:{pageType:'Interactive Report (read-only enquiry, Excel export)',table:'VW_PY_INJURY_QUERY',doc:'Maintenance_of_Injury_Details.docx — Query Injury Details section',
+  comp:['Column set defined verbatim in the requirement','Status maintained in LOV; Remarks user-entered'],
+  notes:['Feeds OSH statistics and safety-committee reporting']}},
+
+/* ---------- 14. Static Payments & Deductions (Salary File) ---------- */
+{id:'sal',p:90,code:'SALARY FILE',group:'Pay & Allowances',title:'Static Payments & Deductions (Salary File)',nav:'Static Pay / Deductions',ctx:true,hook:'salHook',
+ buttons:[{t:'Create',cls:'hot',fn:'salAddGuard'},{t:'Save',cls:'pri',fn:'save'},{t:'Cancel',fn:'cancel'}],
+ regions:[
+  {kind:'html',title:'Filter — Active / Inactive records',
+   html:'<div class="rg" style="width:max-content"><label class="sel" data-v="All" onclick="salFilter(this)">All</label><label data-v="Active" onclick="salFilter(this)">Active</label><label data-v="Inactive" onclick="salFilter(this)">Inactive (Closed)</label></div>'
+    +'<span style="font-size:11.5px;color:var(--mut);margin-left:12px">Per requirement: user can filter and view active or inactive records; closed records are highlighted.</span>'},
+  {kind:'grid',title:'Static Payments & Deductions — active and closed records',cols:[
+    {h:'PDB Type (Static)'},{h:'PDB Code (auto)'},{h:'Scale Code'},{h:'Step',num:true},{h:'Start Date'},{h:'End Date'},{h:'Amount (Rs)',num:true},{h:'Reducing Balance',num:true},{h:'Loan Ref'},{h:'Remarks'}],
+   rows:[
+    {c:['AL — Allowance','HSG','SC-14','7','01/01/2026','—','6,000.00','—','—','Housing allowance']},
+    {c:['AL — Allowance','ACT','SC-14','7','15/06/2026','—','2,325.00','—','—','Acting allowance — posted from PERF0150']},
+    {c:['UN — Union/Other','PLMEA','SC-14','7','01/01/2026','—','450.00','—','—','Union subscription'],_locked:true},
+    {c:['LN — Loan Deduction','LN-EMP','SC-14','7','01/08/2025','31/07/2027','4,250.00','51,000.00','LOAN-2025-0117','Staff loan — reducing balance'],_locked:true},
+    {c:['AL — Allowance','TRV','SC-14','7','01/01/2024','31/12/2025','2,900.00','—','—','Travelling — closed'],_closed:true}],
+   note:'<b>Try it:</b> (1) Click page-level <b>Create</b> and select <b>BAS — Basic Salary</b> — the system blocks it: Basic Salary is maintained in Appointment and Promotion. (2) Try deleting the Union or Loan row (&#128465;) — blocked: <b>&ldquo;This record cannot be deleted as it has already been used in Payroll processing.&rdquo;</b> (3) Filter Active/Inactive above. To close a record, enter an End Date (blank End Date = Active). Amounts always 2 decimal places; Reducing Balance editable and reduces each payroll; Loan Ref required for Loan PDB Type; Red Balance &amp; Loan Ref linked to the Loan Module.'}],
+ spec:{pageType:'Interactive Grid + Create modal with PDB Type LOV cascade',table:'PY_EMP_SALARY_FILE',doc:'PERF0041_COMPANY_PROPERTY.docx — Salary File section (+ GAP Analysis — Employee Management/Part One)',
+  comp:['PDB Type LOV (&hellip;) &rarr; PDB Code auto-filled, not changeable','Scale Code + Step read-only from Appointment/Promotion/Increment details','Start Date mandatory, cannot exceed End Date; blank End Date = Active','Deletion blocked when used in Payroll; closed rows highlighted'],
+  notes:['Basic Salary creation/edit/delete prevented — maintained in Appointment and Promotion','Audit trail: Created/Modified By + Date logged for every record','Access restricted to authorized users']}},
+
+/* ---------- 15. Query Static Pay/Ded Modifications ---------- */
+{id:'salq',p:91,code:'QUERY MODS',group:'Pay & Allowances',title:'Query Static Payments / Deductions Modifications',nav:'Pay / Ded Modifications',ctx:false,
+ buttons:[{t:'Export to Excel',fn:'export'}],
+ regions:[
+  {kind:'form',title:'Filter',fields:[
+    {label:'Modified From',value:'01/06/2026',span:2},{label:'Modified To',value:'30/06/2026',span:2},
+    {label:'Employee Code',value:'',span:2},
+    {label:'PDB Type / Code',type:'select',value:'— All —',opts:['— All —','AL / HSG','UN / PLMEA','LN / LN-EMP'],span:2},
+    {label:'Changed By',type:'select',value:'— All —',opts:['— All —','SURYA.M','HR.ADMIN'],span:2}]},
+  {kind:'grid',ir:true,title:'Modification History — Form 1.1 Static Payments and Deductions',cols:[
+    {h:'Date Modified'},{h:'Emp Code'},{h:'PDB Type'},{h:'PDB Code'},{h:'Action'},{h:'Field'},{h:'Old Value',num:true},{h:'New Value',num:true},{h:'Modified By'}],
+   rows:[
+    ['28/06/2026 09:41','001312','AL','HSG','UPDATE','Amount','5,500.00','6,000.00','HR.ADMIN'],
+    ['21/06/2026 14:03','001245','UN','PLMEA','UPDATE','End Date','—','30/06/2026','SURYA.M'],
+    ['23/06/2026 08:17','001245','UN','PLMEA','UPDATE','End Date','30/06/2026','— (cleared)','SURYA.M'],
+    ['12/06/2026 11:18','001245','LN','LN-EMP','UPDATE','End Date','31/01/2027','31/07/2027','SURYA.M']],
+   note:'<b>Inquiry Only — no Add/Edit/Delete.</b> Illustrates the documented UN/PLMEA End-Date scenario: first entry captured as <b>New End Date</b>; when subsequently cleared, the audit shows the previous value as <b>Old End Date</b> — every change fully traceable. Amount &amp; Reducing Balance always 2 d.p.; dates DD/MM/YYYY; export to Excel.'}],
+ spec:{pageType:'Interactive Report (read-only audit log)',table:'PY_SALARY_FILE_LOG',doc:'PERF0041_COMPANY_PROPERTY.docx — Query Static Pay/Ded Mods section',
+  comp:['Journals all fields of Form 1.1; End-Date enter/clear pattern captured as New/Old values','Export to Excel; DD/MM/YYYY; 2 decimal places'],
+  notes:['Improvement noted: more user-friendly navigation menu layout suggested','Open item to APEX team: confirm whether a centralized audit-logging module (by user access rights) exists for reuse across all forms']}},
+
+/* ---------- 16. PERF0150 Actingship / Responsibility ---------- */
+{id:'f150a',p:100,code:'PERF0150',group:'Pay & Allowances',title:'Actingship / Responsibility',nav:'Actingship / Responsibility',ctx:true,hook:'actingHook',
+ buttons:[{t:'Save',fn:'save'},{t:'Submit for Approval',cls:'pri',fn:'actSubmit'},{t:'Approve (demo — Approver role)',fn:'actApprove'},{t:'Post to Payroll',cls:'hot',fn:'actPost',id:'btnPost',disabled:true}],
+ regions:[
+  {kind:'form',title:'Employee Details (acting employee — auto display, read-only)',fields:[
+    {label:'Employee',type:'ro',value:'000988 — NITIN Bhoyroo',span:3},
+    {label:'Department',type:'ro',value:'Operations',span:2},
+    {label:'Section',type:'ro',value:'Logistics',span:2},
+    {label:'Grade',type:'ro',value:'Logistics Clerk (G04)',span:2},
+    {label:'Current Salary',type:'ro',value:'Rs 26,725.00',span:2},
+    {label:'Approval Status',type:'ro',value:'Draft',id:'act_status',span:2}]},
+  {kind:'form',title:'Acting Details',fields:[
+    {label:'Acting Type',type:'radio',value:'Replacement',opts:['Replacement','Vacant Position'],span:4,id:'act_type'},
+    {label:'Grade Code (acting position)',type:'select',value:'G07 — Senior Officer',opts:['G07 — Senior Officer','G06 — Officer'],span:3},
+    {label:'Salary Scale (auto on Grade Code)',type:'ro',value:'Rs 28825 x825 -35650 x900 -37450 x950 -42200 \u2026 -69800',span:5},
+    {label:'Start Date',value:'15/11/2025',req:true,span:2},
+    {label:'End Date',value:'15/12/2025',span:2},
+    {label:'% Allowance (System Parameters LOV)',type:'select',value:'100',opts:['80','100'],span:2,id:'act_pct'},
+    {label:'Approved Date',value:'',span:2},
+    {label:'Upload Document',type:'file',span:2}],
+   note:'Default 100%; the 80% rate applies only if the acting employee is not fully qualified (user-selected).'},
+  {kind:'form',title:'Replaced Employee Details (auto display, read-only)',fields:[
+    {label:'Replaced Employee',type:'ro',value:'000541 — ANITA Ramphul',span:3},
+    {label:'Department',type:'ro',value:'Operations',span:2},
+    {label:'Section',type:'ro',value:'Logistics',span:2},
+    {label:'Grade',type:'ro',value:'Senior Officer (G07)',span:2},
+    {label:'Actual Basic Salary',type:'ro',value:'Rs 69,800.00',span:2},
+    {label:'Remarks (replacement)',value:'Acting during maternity leave of substantive holder',span:5}]},
+  {kind:'html',title:'Acting Allowance Computation — Three-Increment Rule (interactive)',
+   html:'<div class="frm">'
+    +'<div class="fld s3 man"><label>Initial Basic of Position (Rs)</label><input type="text" id="act_init" value="28825"></div>'
+    +'<div class="fld s3 man"><label>Actual Basic — Acting Employee (Rs)</label><input type="text" id="act_actual" value="26725"></div>'
+    +'<div class="fld s3 man"><label>Sum of 3 Increments at points reached (Rs)</label><input type="text" id="act_incr" value="2325"></div>'
+    +'<div class="fld s3"><label>Top Salary of Vacant Position (Rs, if applicable)</label><input type="text" id="act_top" value="29000"></div>'
+    +'</div><div style="margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">'
+    +'<button class="btn pri" onclick="computeActing()">Compute Acting Allowance</button>'
+    +'<div id="act_result" style="font-size:12.5px;color:var(--mut)">Click Compute — worked example from the requirement: Diff 28,825 − 26,725 = 2,100 vs 3 increments (675+825+825) = 2,325 &rarr; higher value &times; %.</div></div>',
+   note:'<b>Try the exceed scenario:</b> the system detects when Actual + 3 increments (29,050) exceeds the Initial Basic (28,825) and falls back to the Difference (2,100), raising an <b>alert to the Approver</b>; any Approver modification requires mandatory justification in Remarks. Switch Acting Type to <b>Vacant Position</b> to see the top-salary cap (29,000 − 26,725 = 2,275).'},
+ ],
+ spec:{pageType:'Sectioned form + computation engine + approval workflow + Post to Payroll',table:'PY_EMP_ACTING (+ payroll integration to PY_EMP_SALARY_FILE)',doc:'PERF0041_COMPANY_PROPERTY.docx — PERF0150 section',
+  comp:['New fields: Employee (Dept/Section/Grade RO), Acting (Salary Scale auto, % Allowance 80/100 LOV, document upload, Approval Status), Replaced Employee (Dept/Section/Grade/Scale/Actual Basic RO)','Three-increment rule with higher-value selection and exceed-initial-basic fallback + Approver alert','Approver may modify amount — mandatory justification in Remarks','Approved/Posted records view-only; Edit/Delete disabled; not-yet-submitted records remain editable'],
+  notes:['Post to Payroll enabled only after approval (click Submit &rarr; Approve to unlock it)','Static &rarr; PDB ACT/ACT1 recurring, shown in Salary File, prorated by Start/End (e.g. 15/11–15/12 prorates Nov &amp; Dec); Once-Off &rarr; End Date + Pay Day mandatory','Form PERF0151 serves the same function — development refers to PERF0150; workflow configurable in Admin Module']}},
+
+/* ---------- 17. PERF0020 Travelling / Mileage ---------- */
+{id:'f020',p:130,code:'PERF0020',group:'Pay & Allowances',title:'Travelling / Mileage',ctx:true,hook:'travelHook',
+ buttons:[{t:'Cancel',fn:'cancel'},{t:'Save',cls:'hot',fn:'travelSave'}],
+ regions:[
+  {kind:'form',title:'Travelling Entitlement (HR-maintained; Amount considered for tax in Payroll)',fields:[
+    {label:'Travelling Code (LOV)',type:'select',value:'TRV-02 — Bus Fare Refund',opts:['TRV-01 — Travelling Allowance — Own Car','TRV-02 — Bus Fare Refund','TRV-03 — Petrol Allowance'],req:true,span:4,chg:'travelCodeChg'},
+    {label:'Description (auto)',type:'ro',value:'Bus Fare Refund',id:'trv_desc',span:4},
+    {label:'Car Registration Number',value:'',id:'trv_reg',span:2},
+    {label:'Amount (Rs)',value:'',id:'trv_amt',span:2},
+    {label:'Daily Travelling Rate (Extra Information tab)',value:'85.00',id:'trv_rate',span:3},
+    {label:'Number of Working Days',value:'22',id:'trv_days',span:2},
+    {label:'Bus Fare Amount (auto)',value:'',id:'trv_bus',ro:true,span:2},
+    {label:'Start Date',value:'01/07/2026',req:true,span:2},
+    {label:'End Date (not mandatory)',value:'',span:2},
+    {label:'Remarks (optional)',value:'',span:5}],
+   hbtns:'<button class="btn sm pri" onclick="computeBusFare()">Compute Bus Fare</button>',
+   note:'<b>Try it:</b> click <b>Compute Bus Fare</b> — Bus Fare = Daily Travelling Rate &times; Working Days (85.00 &times; 22 = 1,870.00), computed <b>only when Car Registration Number is blank</b> and the Daily Travelling Rate flag is not selected with a non-null rate (enter a registration number and recompute to see the guard). Selecting the Travelling Code auto-displays Description and Amount. <b>Upon Save, the End Date of the previous travelling record auto-populates (new Start Date − 1 day).</b>'},
+  {kind:'grid',title:'Travelling History',rowActions:false,noAdd:true,cols:[
+    {h:'Travel Code'},{h:'Description'},{h:'Start Date'},{h:'End Date'},{h:'Amount / Rate (Rs)',num:true},{h:'Remarks'}],
+   rows:[
+    ['TRV-02','Bus Fare Refund','01/01/2026','30/06/2026','1,870.00 / month','Auto end-dated by new record'],
+    ['TRV-01','Travelling — Own Car','01/01/2024','31/12/2025','3,200.00 / month','Reg 4482 JN 24']],
+   note:'Improvement: system auto-populates Travel Code, Description, Start Date, Bus Fare, Amount and Car Registration Number per GAD — Employee Management / Part One / Travelling Allowance Computation.'}],
+ spec:{pageType:'Form + history grid, computed Bus Fare',table:'PY_EMP_TRAVELLING',doc:'PERF0041_COMPANY_PROPERTY.docx — PERF0020 section',
+  comp:['Travelling Code LOV &rarr; Description + Amount auto-display','Bus Fare = Daily Travelling Rate &times; Working Days when registration blank, rate flag unset, rate not null','Save process end-dates previous record (Start − 1)'],
+  notes:['Amount feeds tax computation in Payroll module','End Date not mandatory; Remarks optional']}},
+
+/* ---------- 18. PPYF0171 Employee Leaving Service ---------- */
+{id:'f171',p:150,code:'PPYF0171',group:'Lifecycle',title:'Employee Leaving Service',nav:'Leaving Service',ctx:true,hook:'leavingHook',
+ buttons:[{t:'Save',fn:'save'},{t:'Process Termination',cls:'dng',fn:'rptTermination'}],
+ regions:[
+  {kind:'form',title:'Section — Employee',fields:[
+    {label:'Employee Code',type:'select',value:'001245 — RAMSAMY Anjali Devi',opts:['001245 — RAMSAMY Anjali Devi','001312 — BEEHARRY Kavish'],req:true,span:4},
+    {label:'Date Joined',type:'ro',value:'03/02/2019',span:2},
+    {label:'Reason',type:'select',value:'Resignation',opts:['Resignation','Retirement','End of Contract','Dismissal','Redundancy','Death in Service'],req:true,span:3},
+    {label:'Reason Description (auto)',type:'ro',value:'Voluntary resignation by employee',span:3},
+    {label:'Leaving Service Date',value:'30/06/2026',req:true,span:2},
+    {label:'Total YoS (calculated)',type:'ro',value:'7 yrs 4 mths',span:2},
+    {label:'Last Gross Salary (renamed from Last Basic Salary)',type:'ro',value:'Rs 57,700.00',span:3},
+    {label:'Severance Allowance (Rs) — provided by Payroll',value:'0.00',req:true,span:2},
+    {label:'Remarks',type:'textarea',value:'Relocating overseas. Exit interview held 15/06/2026.',span:12}],
+   note:'The <b>Leaving Service tab has been removed</b> — details captured in this Section Employee. Employee Code non-editable once saved; Leaving Service Date &ge; Date Joined; Severance &ge; 0, entered by HR before termination. <b>Click Process Termination</b> to see the generated <b>Termination Summary Report</b> and the two-level approval routing (L1 Senior HR Assistant / HR Officer &rarr; L2 HR Manager / Assistant Manager; in-app notifications only).'}],
+ tabs:[
+  {label:'Benefits',regions:[
+   {kind:'html',title:'Benefits — Compute Benefits (CHCL Business Rules)',
+    html:'<div class="frm">'
+     +'<div class="fld s2 man"><label>Last Gross Salary (Rs)</label><input type="text" id="bn_gross" value="40000"></div>'
+     +'<div class="fld s2"><label>Divisor (employee category)</label><select id="bn_div"><option>26</option><option>22</option></select></div>'
+     +'<div class="fld s2 man"><label>Acc. Sick Leave in bank (days, max 120)</label><input type="text" id="bn_acc" value="100"></div>'
+     +'<div class="fld s2"><label>Advance Sick Leave taken (days)</label><input type="text" id="bn_adv" value="0"></div>'
+     +'<div class="fld s2"><label>Basic Salary (Rs)</label><input type="text" id="bn_basic" value="36000"></div>'
+     +'<div class="fld s2 man"><label>YOS at leaving (yrs)</label><input type="text" id="bn_yos" value="9.5"></div>'
+     +'</div><div style="margin-top:12px;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">'
+     +'<button class="btn pri" onclick="computeBenefits()">Compute Benefits</button>'
+     +'<div id="bn_out" style="font-size:12.5px;color:var(--mut)">Click Compute Benefits — defaults reproduce the GAD worked example: Rs 40,000 &divide; 26 &times; 100 days = 153,846; EOYB 12% = 18,461.52; <b>Total Refund Rs 172,307.52</b>.</div></div>',
+    note:'<b>Sick Leave (Amount)</b> = (Last Gross Salary &divide; 22 or 26 days &times; No. of SL in bank — max 120) &times; EOYB %. Gross Salary = Basic + compensation elements defined in the SL-refund operation codes. <b>Advance Sick:</b> no refund entitlement until advance SL fully recouped — recovery = Gross &divide; 22/26 &times; advance days (refund of recovered amount treated outside the system). <b>Passage Benefit:</b> eligibility = 10 years continuous service from first joining OR basic salary Rs 32,675; computation = 5% of Annual Gross Salary (Monthly Gross &times; 12). <b>Pre-Retirement Date:</b> function currently disabled — to revisit: cash accumulated Vacation Leave at 1/30 of monthly Gross per day incl. EOYB %, only if the employee retires on the day he would normally have proceeded on pre-retirement leave. All computed values editable by <b>authorized users only</b> before final confirmation.'},
+   {kind:'html',title:'EOYB % Table (YOS = YOS at last EOYB computation date + days up to leaving date)',
+    html:'<div class="tblwrap"><table class="ig" style="max-width:420px"><thead><tr><th>Years of Service</th><th class="num">End of Year Bonus</th></tr></thead><tbody>'
+     +'<tr><td>Up to 5 years</td><td class="num">10%</td></tr>'
+     +'<tr><td>5+ to 10 years</td><td class="num">12%</td></tr>'
+     +'<tr><td>10+ to 15 years</td><td class="num">15%</td></tr>'
+     +'<tr><td>15+ and above</td><td class="num">18%</td></tr>'
+     +'</tbody></table></div>',
+    note:'Worked scenario from the GAD: last EOYB computation 31/12/2025 (YOS 9 yrs) + service to 30/06/2026 &rarr; YOS 9 yrs 6 mths &rarr; bracket 5+ to 10 years &rarr; <b>12%</b>. Change YOS above to 12 or 16 and recompute to see the 15% / 18% brackets apply.'}]},
+  {label:'Company Property',regions:[
+   {kind:'grid',title:'Company Property (read from PERF0041 — read-only)',rowActions:false,noAdd:true,cols:[
+     {h:'Property'},{h:'Quantity',num:true},{h:'Effective Date'},{h:'Return Date'},{h:'Remarks'},{h:'Serial Number'},{h:'Purchase Status'},{h:'Purchase Date'},{h:'Amount (Rs)',num:true},{h:'Attachment'}],
+    rows:[
+     ['Laptop — Dell Latitude 5440','1','12/01/2024','—','Purchased at book value','MU-IT-2023-0871','Purchased','25/06/2026','18,500.00','&#128206;'],
+     ['Mobile Phone — Samsung A54','1','12/01/2024','—','Recovery pending','MU-IT-2024-0113','Not Purchased','—','—','—'],
+     ['Access Card — Head Office','1','03/02/2019','20/06/2026','Returned','AC-1245','Not Purchased','—','—','—']],
+    note:'Displayed in tabular format, <b>read-only</b>, sourced from Form PERF0041.'},
+   {kind:'html',title:'Asset Recovery',html:'<button class="btn pri" onclick="notifyFin()">Notify Finance Department — Asset Recovery Pending</button> <span style="font-size:11.5px;color:var(--mut);margin-left:8px">In-built application notification (no email) — try it.</span>'}]},
+  {label:'Leaving Service Document',regions:[
+   {kind:'form',title:'Upload Leaving Document',fields:[
+     {label:'Document Type (System Reference LOV)',type:'select',value:'Resignation Letter',opts:['Resignation Letter','Acceptance Letter','Clearance Form','Certificate of Employment'],req:true,span:3},
+     {label:'Description (renamed from &ldquo;Name&rdquo;)',value:'Signed resignation letter',req:true,span:4},
+     {label:'File (PDF / JPG / PNG)',type:'file',span:2},
+     {label:'Remarks',value:'',span:3}],
+    hbtns:'<button class="btn sm hot" onclick="docUpload(CURRENT_SCREEN._docUid)">Upload</button>'},
+   {kind:'grid',title:'Uploaded Documents',rowActions:false,noAdd:true,cols:[
+     {h:'File Name'},{h:'Date Uploaded'},{h:'Uploaded By'},{h:'Type'},{h:'Remarks'},{h:'Actions'}],
+    rows:[
+     ['resignation_ramsamy.pdf','01/06/2026','SURYA.M','Resignation Letter','—','<div class="rowact"><button title="Download" onclick="toast(\'&#128229; Document downloaded\')">&#8681;</button><button title="Delete" onclick="rowDel(this)">&#128465;</button></div>']],
+    note:'Date Uploaded and Uploaded By system-generated. Click Upload above to add to this list.'}]}],
+ spec:{pageType:'Section Employee + TABs Benefits / Company Property (read-only) / Leaving Service Document; Termination Summary PDF; two-level approval',table:'PY_EMP_LEAVING + PY_EMPLOYEE_MASTER + read views over PERF0041',doc:'PPYF0171_-_EMPLOYEE_LEAVING_SERVICE.docx',
+  comp:['&ldquo;Last Basic Salary&rdquo; renamed &ldquo;Last Gross Salary&rdquo;','Benefits tab: Sick Leave / Advance Sick / Acc Sick Leave (+ amounts), Passage Benefit, Pre. Ret Date, EOYB % — all auto-calculated, Compute Benefits button; EOYB table 10/12/15/18% by YOS','Process Termination generates PDF summary: Reason, Effective Date, Severance, Sick leave days/Amount, Passage Benefit, @EOY Bonus, Last Gross, Total Earnings, Loan (Type/Amount), Company Property (Property/Serial/Return/Purchase Status/Purchase Date)','Approval (Admin Module, future phase): configurable levels/roles; CHCL rules — two-level (L1 Senior HR Assistant/HR Officer; L2 HR Manager/Asst Manager); statuses Approved/Pending/Rejected; in-built notifications only'],
+  notes:['Form ppyf01701 serves the same function — development refers to ppyf0170','HR can trigger Finance notification when Asset Recovery remains pending','Document tab: Description field renamed from &ldquo;Name&rdquo;; formats PDF/JPG/PNG']}},
+
+/* ---------- 19. PPYF0155 Reactivate Employee ---------- */
+{id:'f155',p:140,code:'PPYF0155',group:'Lifecycle',title:'Reactivate Employee',ctx:false,hook:'reactHook',
+ buttons:[{t:'Cancel',fn:'cancel'},{t:'Reactivate Employee',cls:'hot',fn:'reactSave'}],
+ regions:[
+  {kind:'form',title:'Ex-Employee (retrieved from Employee Master File — non-editable)',fields:[
+    {label:'Employee Code',type:'select',value:'000765 — JUGNAUTH Ravin Kumar',opts:['000765 — JUGNAUTH Ravin Kumar'],req:true,span:3},
+    {label:'NID',type:'ro',value:'J1202855291648',span:2},
+    {label:'Title',type:'ro',value:'Mr',span:1},
+    {label:'Surname / Name',type:'ro',value:'JUGNAUTH Ravin Kumar',span:3},
+    {label:'Date Joined Service',type:'ro',value:'12/05/2010',span:2},
+    {label:'Date Present Appointed',type:'ro',value:'01/07/2019',span:2},
+    {label:'Date Left',value:'31/10/2024',ro:true,id:'rc_left',span:2},
+    {label:'Reason Left',type:'ro',value:'End of Contract',span:3}],
+   note:'Fields <b>removed</b> per improvement: Dt Joined Org, Cost Centre, Current Grade, Subst Grade/@/Seniority, Temp Grade/@/Seniority, Salary Scale Code/Step/@, Posting Date, Department, Section, Location, and the &ldquo;View old Emp. Details&rdquo; button.'},
+  {kind:'form',title:'Reactivation Details',fields:[
+    {label:'Reactivate Date',value:'01/08/2026',req:true,id:'rc_date',span:2},
+    {label:'Reason to Reactivate (New)',value:'Re-engaged — port project contract',req:true,id:'rc_reason',span:4},
+    {label:'Category',type:'select',value:'— Select —',opts:['— Select —','Permanent','Contract','Casual'],req:true,span:2},
+    {label:'On Payroll',type:'check',cklabel:'Include on payroll',on:true,span:2},
+    {label:'Bank (editable)',type:'select',value:'MCB',opts:['MCB','SBM','ABSA','MauBank'],span:2},
+    {label:'Branch (editable)',type:'select',value:'Port Louis Main',opts:['Port Louis Main','Rose Hill','Curepipe'],span:3},
+    {label:'Account Number (editable)',value:'000 5521 8810 02',span:3}],
+   note:'Per GAD field table: Employee Master fields non-editable; <b>Bank, Branch, Account Number editable</b>; Reactivate Date mandatory (calendar); <b>Reason to Reactivate mandatory</b>; <b>Category mandatory (LOV)</b> — employee category upon reactivation; <b>On Payroll optional checkbox</b>; audit fields system-generated.'},
+  {kind:'form',title:'Break in Service — Gap Period Management',fields:[
+    {label:'Gap Period — From Date',value:'01/11/2024',id:'rc_gf',span:2},
+    {label:'Gap Period — To Date',value:'31/07/2026',id:'rc_gt',span:2},
+    {label:'Treatment',type:'radio',value:'Break in service',opts:['Continuous service','Break in service'],span:4},
+    {label:'Remarks',value:'Gap excluded from YOS per HR decision',span:4}],
+   note:'<b>Scenario One:</b> gap recorded &rarr; YOS calculated excluding the Gap Period (and in all computations using YOS). <b>Scenario Two:</b> leave Gap fields blank &rarr; YOS continues from the last recorded value. <b>Try the validations:</b> set Reactivate Date before 31/10/2024, or clear the Reason, or set Gap From after Gap To, then click <b>Reactivate Employee</b> — the exact error messages from the requirement appear and saving is prevented until corrected.'}],
+ spec:{pageType:'Form with gap-period logic + hard validations',table:'PY_EMPLOYEE_MASTER + PY_EMP_REACTIVATION',doc:'PERF0041_COMPANY_PROPERTY.docx — PPYF0155 section',
+  comp:['Retrieves core info from Employee Master; banking updatable; break in service recordable','Validations (verbatim): Reactivate Date &gt; Date Left; Reason for Reactivation required; Gap within Date Left–Reactivate Date; Gap From &le; Gap To','System prevents saving until all validation errors are corrected'],
+  notes:['YOS: excludes gap when break recorded; else continues from last value','Removed legacy fields and View old Emp. Details button per improvement']}}
+];
+
+/* ---------- late overrides (id-based) ---------- */
+costTotal=function(){
+  let t=0;['c1','c2','c3','c4','c5','c6','c7'].forEach(id=>{const el=$('#'+id);if(el)t+=parseFloat((el.value||'0').replace(/,/g,''))||0;});
+  const o=$('#cost_total');if(o)o.value=t.toLocaleString(undefined,{minimumFractionDigits:2});
+};
+hrdcChg=function(cb){
+  ['h1','h2','h3','h4'].forEach(id=>{const el=$('#'+id);if(el)el.closest('.fld').style.display=cb.checked?'':'none';});
+  toast(cb.checked?'HRDC Refund section enabled — record submission/receipt dates, amount and upload the document':'HRDC Refund section hidden','info');
+};
+trainingHook=function(){costTotal();['h1','h2','h3','h4'].forEach(id=>{const el=$('#'+id);if(el)el.closest('.fld').style.display='none';});};
+salHook=function(){const g=CURRENT_SCREEN.regions.find(r=>r.kind==='grid');if(g)CURRENT_SCREEN._salUid=g._uid;};
+discHook=function(){const t=CURRENT_SCREEN.tabs[7];if(t)CURRENT_SCREEN._docUid=t.regions[1]._uid;};
+leavingHook=function(){const t=CURRENT_SCREEN.tabs[2];if(t)CURRENT_SCREEN._docUid=t.regions[1]._uid;};
+
+
+function fmtRs(x){return 'Rs '+x.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});}
+function computeBenefits(){
+  const n=id=>parseFloat(($('#'+id).value||'0').replace(/,/g,''))||0;
+  const gross=n('bn_gross'), div=parseFloat($('#bn_div').value), adv=n('bn_adv'), basic=n('bn_basic'), yos=n('bn_yos');
+  let acc=n('bn_acc'); if(acc>120){acc=120; $('#bn_acc').value='120'; toast('Accumulated Sick Leave capped at the maximum of 120 days for computation','warn');}
+  const pct = yos<=5?10 : yos<=10?12 : yos<=15?15 : 18;
+  const daily=gross/div;
+  const slval=daily*acc;
+  const eoyb=slval*pct/100;
+  const total=slval+eoyb;
+  const recovery=adv>0? daily*adv : 0;
+  const pbel = yos>=10 || basic>=32675;
+  const pb = pbel? 0.05*gross*12 : 0;
+  let h='<b>Daily Rate</b> '+fmtRs(daily)+' ('+fmtRs(gross)+' &divide; '+div+')<br>'
+   +'<b>Acc. Sick Leave Value</b> '+fmtRs(slval)+' ('+acc+' days)<br>'
+   +'<b>EOYB '+pct+'%</b> (YOS '+yos+' yrs bracket) = '+fmtRs(eoyb)+'<br>'
+   +'<b style="font-size:14px">Total Sick Leave Refund = '+fmtRs(total)+'</b>';
+  if(recovery>0) h+='<br><span style="color:var(--bad)"><b>Advance SL Recovery</b> &minus;'+fmtRs(recovery)+' ('+adv+' advance days &mdash; no refund until fully recouped)</span>';
+  h+='<br><b>Passage Benefit:</b> '+(pbel? fmtRs(pb)+' (5% of Annual Gross '+fmtRs(gross*12)+')' : '<span style="color:var(--warn)">Not eligible — requires 10 yrs continuous service or basic salary Rs 32,675</span>');
+  $('#bn_out').innerHTML=h;
+  toast('&#10003; Benefits computed per CHCL Business Rules — values editable by authorized users before final confirmation');
+}
+
+buildNav();
+show('hub');
+toast('Interactive prototype loaded — buttons, grids, LOVs, validations and reports are clickable','info');
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+CREATE OR REPLACE PACKAGE PPY_PDF_REPORT_PKG AS
+  -- =============================================================================
+  -- Package to load report templates and perform dynamic token replacement.
+  -- Exposes HTML printable output matching specific statutory templates.
+  -- =============================================================================
+
+  /*
+   * Renders the template HTML with replaced tokens.
+   * p_injury_id    : PK from PY_INJURY_MASTER
+   * p_template_code: Template to render (e.g. 'CHCL_INJURY' or 'GN_197_79')
+   * p_user_id      : Logged in user (defaults to APEX session user)
+   */
+  FUNCTION RENDER_FORM_HTML (
+    p_injury_id     IN NUMBER,
+    p_template_code IN VARCHAR2,
+    p_user_id       IN VARCHAR2 DEFAULT NULL
+  ) RETURN CLOB;
+
+  /*
+   * Outputs the rendered HTML directly to the Oracle HTP buffer.
+   * Useful for loading dynamic PL/SQL regions in Oracle APEX.
+   */
+  PROCEDURE PRINT_FORM_TO_HTP (
+    p_injury_id     IN NUMBER,
+    p_template_code IN VARCHAR2
+  );
+
+END PPY_PDF_REPORT_PKG;
+/

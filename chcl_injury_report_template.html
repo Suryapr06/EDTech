@@ -1,0 +1,127 @@
+<!-- ==========================================================================
+  CARGO HANDLING CORPORATION LIMITED - INDUSTRIAL INJURY REPORT FORM  (v2)
+  Template code: CHCL_INJURY  |  Source: PPY_INJURY_FORM_V  |  PK: INJURY_ID
+  v2 changes: + Telephone No (employee), Witness line is the combined
+  "Witness Name/Telephone No" (view column WITNESS_NAME_TEL).
+  Signature / Name lines are intentionally blank for wet signature.
+=========================================================================== -->
+<style>
+  .chcl-form {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 11.5pt; color: black;
+    width: 170mm; margin: 0 auto; line-height: 1.7;
+    border: 1px solid black; padding: 8mm 10mm;
+  }
+  .chcl-form * { box-sizing: border-box; }
+  .chcl-head { text-align: center; margin-bottom: 5mm; }
+  .chcl-head .co    { font-weight: bold; text-decoration: underline;
+                      letter-spacing: .5px; font-size: 12.5pt; }
+  .chcl-head .title { font-weight: bold; text-decoration: underline;
+                      margin-top: 1mm; }
+  .box { border: 1px solid #555; padding: 2mm 3mm; margin: 3mm 0; }
+  .fv  { display: inline-block; border-bottom: 1px dotted black;
+         padding: 0 4px; min-width: 40mm; }
+  .fv.full { display: block; width: 100%; min-height: 1.5em; }
+  .lbl { font-weight: bold; }
+  .pair { display: flex; justify-content: space-between; gap: 6mm; }
+  .pair > span { flex: 1; }
+  .sig-row { display: flex; justify-content: space-between;
+             align-items: flex-end; gap: 6mm; margin-top: 2mm; }
+  .desig { font-weight: bold; }
+  .chcl-footer { display: flex; justify-content: space-between;
+                 font-size: 8pt; margin-top: 5mm;
+                 border-top: 1px solid #555; padding-top: 1mm; }
+  .no-print { text-align: center; margin: 10px 0; }
+  .no-print button { font: inherit; padding: 6px 22px; cursor: pointer; }
+  @page { size: A4 portrait; margin: 15mm; }
+  @media print {
+    .no-print { display: none; }
+    .chcl-form { width: auto; }
+  }
+</style>
+
+<div class="no-print">
+  <button type="button" onclick="window.print()">Print / Save as PDF</button>
+</div>
+
+<div class="chcl-form">
+
+  <div class="chcl-head">
+    <div class="co">CARGO HANDLING CORPORATION LIMITED</div>
+    <div class="title">INDUSTRIAL INJURY REPORT FORM</div>
+  </div>
+
+  <!-- 1. Name -->
+  <div class="box">
+    <div><span class="lbl">Name of Injured Employee:</span></div>
+    <div><span class="fv full">#EMP_NAME#</span></div>
+  </div>
+
+  <!-- 2-6. Sex / Age / Occupation / Telephone No / Employee No -->
+  <div class="box">
+    <div class="pair">
+      <span><span class="lbl">Sex:</span> <span class="fv">#GENDER#</span></span>
+      <span><span class="lbl">Age:</span>
+            <span class="fv" style="min-width:20mm">#AGE_YRS#</span> Years</span>
+    </div>
+    <div>
+      <span class="lbl">Occupation:</span>
+      <span class="fv" style="min-width:120mm">#NORMAL_OCCUPATION#</span>
+    </div>
+    <div class="pair">
+      <span><span class="lbl">Telephone No:</span>
+            <span class="fv">#TELEPHONE_NO#</span></span>
+      <span><span class="lbl">Employee No:</span>
+            <span class="fv">#EMP_NO#</span></span>
+    </div>
+  </div>
+
+  <!-- 7-11. Accident particulars -->
+  <div class="box">
+    <div><span class="lbl">Date of Accident :</span> <span class="fv">#ACCIDENT_DATE#</span></div>
+    <div><span class="lbl">Time of Accident :</span> <span class="fv">#ACCIDENT_TIME#</span></div>
+    <div><span class="lbl">Place of Accident :</span>
+         <span class="fv" style="min-width:100mm">#PLACE_OF_ACCIDENT#</span></div>
+    <div><span class="lbl">Date Reported :</span> <span class="fv">#REPORTED_DATE#</span></div>
+    <div><span class="lbl">Reported by :</span>
+         <span class="fv" style="min-width:80mm">#REPORTED_BY#</span></div>
+  </div>
+
+  <!-- 12. Description -->
+  <div class="box">
+    <div><span class="lbl">Description of Accident :</span></div>
+    <div><span class="fv full">#CAUSE_OF_ACCIDENT#</span></div>
+  </div>
+
+  <!-- 13. Nature of injury -->
+  <div class="box">
+    <div><span class="lbl">Nature of Injury Incurred :</span></div>
+    <div><span class="fv full">#INJURY_PARTICULARS#</span></div>
+  </div>
+
+  <!-- 14. Witness (combined name / telephone) -->
+  <div class="box">
+    <div><span class="lbl">Witness Name/Telephone No :</span>
+         <span class="fv" style="min-width:105mm">#WITNESS_NAME_TEL#</span></div>
+  </div>
+
+  <!-- Signature block (blank for wet signature) -->
+  <div class="box">
+    <div class="sig-row">
+      <span><span class="lbl">Date :</span> <span class="fv">#FORM_DATE#</span></span>
+      <span><span class="lbl">Signature</span>
+            <span class="fv" style="min-width:60mm">&nbsp;</span></span>
+    </div>
+    <div class="sig-row">
+      <span><span class="lbl">Name</span>
+            <span class="fv" style="min-width:80mm">&nbsp;</span>
+            <span class="desig">( T.S., A.T.S, S.S.O )</span></span>
+    </div>
+  </div>
+
+  <div class="chcl-footer">
+    <span>Generated: #GENERATED_ON# by #GENERATED_BY#</span>
+    <span>Page 1 of 1</span>
+  </div>
+
+</div>

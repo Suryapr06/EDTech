@@ -1,0 +1,60 @@
+CREATE OR REPLACE PACKAGE PKG_HRMS_PAYROLL AS
+  -- =============================================================================
+  -- Package to handle HRMS Business Rules & Calculations (Oracle APEX integration)
+  -- =============================================================================
+
+  /*
+   * Computes the Acting Allowance according to the Three-Increment Rule.
+   * Rules:
+   * 1. Replacement position: Allow = Max(Initial Basic - Actual Basic, Increment Sum).
+   *    If Actual + Increment Sum > Initial Basic, Allow falls back to Difference (Initial - Actual).
+   * 2. Vacant position: Allow = Increment Sum. If Actual + Increment Sum > Top Salary,
+   *    Allow = Top Salary - Actual.
+   * 3. Allowance is pro-rated by allowance_pct (usually 100% or 80%).
+   */
+  PROCEDURE COMPUTE_ACTING_ALLOWANCE (
+    p_acting_type   IN VARCHAR2, -- 'Replacement' or 'Vacant Position'
+    p_initial_basic IN NUMBER,
+    p_actual_basic  IN NUMBER,
+    p_increment_sum IN NUMBER,
+    p_top_salary    IN NUMBER,
+    p_allowance_pct IN NUMBER, -- 80 or 100
+    p_allowance     OUT NUMBER,
+    p_rule_applied  OUT VARCHAR2
+  );
+
+  /*
+   * Computes travelling bus fare refund.
+   * Formula: Bus Fare = Daily Rate * Working Days.
+   * Only computed if car registration number is NULL.
+   */
+  FUNCTION COMPUTE_BUS_FARE (
+    p_car_reg_no   IN VARCHAR2,
+    p_daily_rate   IN NUMBER,
+    p_working_days IN NUMBER
+  ) RETURN NUMBER;
+
+  /*
+   * Computes exit benefits.
+   * Outputs:
+   * - p_sick_refund : (gross / divisor) * acc_sick_leave * EOYB_pct / 100
+   * - p_eoyb_pct    : 10%, 12%, 15%, or 18% based on YOS
+   * - p_recovery    : (gross / divisor) * adv_sick_leave
+   * - p_passage_amt : 5% of Annual Gross (monthly gross * 12) if eligible
+   */
+  PROCEDURE COMPUTE_LEAVING_BENEFITS (
+    p_gross_salary   IN NUMBER,
+    p_basic_salary   IN NUMBER,
+    p_divisor        IN NUMBER, -- 22 or 26
+    p_acc_sick_leave IN NUMBER, -- capped at 120
+    p_adv_sick_leave IN NUMBER,
+    p_years_service  IN NUMBER,
+    p_sick_refund    OUT NUMBER,
+    p_eoyb_pct       OUT NUMBER,
+    p_recovery       OUT NUMBER,
+    p_passage_amt    OUT NUMBER,
+    p_total_earnings OUT NUMBER
+  );
+
+END PKG_HRMS_PAYROLL;
+/
