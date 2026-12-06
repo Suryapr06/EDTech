@@ -1,0 +1,8 @@
+tenancy_ocid     = "ocid1.tenancy.oc1..replace_with_your_tenancy"
+compartment_ocid = "ocid1.compartment.oc1..replace_with_your_compartment"
+region           = "us-chicago-1"
+project_prefix   = "edtech-apex"
+adb_admin_password = "ReplaceWithStrongPassword123!"
+adb_is_free_tier   = true
+compute_shape      = "VM.Standard.E2.1.Micro"
+ssh_public_key     = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQ... replace_with_key"

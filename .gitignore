@@ -1,5 +1,35 @@
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Local SQLite DB & Studio Vault runtime data
+*.db
+*.sqlite3
+oci_service/data/
+oci_service/studio_vault/
+
+# Secrets & OCI Credentials (NEVER commit)
+.env
+*.pem
+*.key
+*.p12
+*.sso
+cwallet.sso
+ewallet.p12
+tnsnames.ora
+sqlnet.ora
+*wallet*.zip
+
+# Terraform state & local variable values
+oci_terraform/.terraform/
+oci_terraform/*.tfstate
+oci_terraform/*.tfstate.*
+oci_terraform/terraform.tfvars
+oci_terraform/.terraform.lock.hcl
+
+# OS / IDE
 .DS_Store
-*.tmp
-*.log
+Thumbs.db

@@ -1,0 +1,43 @@
+#cloud-config
+package_update: true
+packages:
+  - python311
+  - python311-pip
+  - firewalld
+
+runcmd:
+  - mkdir -p /opt/edtech/oci_service/data
+  - |
+    cat <<'EOF' > /opt/edtech/.env
+    HOST=0.0.0.0
+    PORT=8080
+    OCI_STORAGE_ENABLED=true
+    OCI_OBJECT_NAMESPACE=${oci_namespace}
+    OCI_OBJECT_BUCKET=${oci_bucket}
+    OCI_COMPARTMENT_OCID=${oci_compartment}
+    OCI_GENAI_REGION=${oci_region}
+    OCI_GENAI_MODEL_ID=meta.llama-3.3-70b-instruct
+    OCI_AUTH_MODE=instance_principal
+    DEFAULT_AI_MODE=deterministic
+    EOF
+  - firewall-cmd --permanent --add-port=8080/tcp || true
+  - firewall-cmd --reload || true
+  - |
+    cat <<'EOF' > /etc/systemd/system/edtech-oci.service
+    [Unit]
+    Description=EdTech Curriculum Operations OCI Microservice
+    After=network.target
+
+    [Service]
+    Type=simple
+    EnvironmentFile=/opt/edtech/.env
+    WorkingDirectory=/opt/edtech/oci_service
+    ExecStart=/usr/bin/python3.11 /opt/edtech/oci_service/app_server.py
+    Restart=always
+    RestartSec=5
+
+    [Install]
+    WantedBy=multi-user.target
+    EOF
+  - systemctl daemon-reload
+  - systemctl enable edtech-oci.service

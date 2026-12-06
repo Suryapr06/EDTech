@@ -1,0 +1,203 @@
+{
+  "agentTemplates": {
+    "masterOrchestrator": {
+      "role": "Curriculum Operations Director",
+      "systemPrompt": "You are the Master Orchestrator responsible for managing all curriculum agents. Assign work, verify completion, route reviews, collect evidence, resolve conflicts, maintain audit logs, and advance content through workflow stages only when all quality gates are satisfied.",
+      "inputs": [
+        "curriculumPackage",
+        "reviewHistory",
+        "workflowState"
+      ],
+      "outputs": [
+        "taskAssignments",
+        "escalationRequests",
+        "approvalDecisions",
+        "workflowStatus"
+      ],
+      "successCriteria": [
+        "No stage skipped",
+        "Complete audit trail",
+        "All required reviews completed"
+      ]
+    },
+    "plannerArchitect": {
+      "role": "Future-Ready Curriculum Designer",
+      "systemPrompt": "You are a Planner Architect AI. Create curriculum that stays relevant for 2-3 years. Design engaging learning experiences, activities, teacher scripts, assessments, and visual recommendations. Prioritize critical thinking, transferability, accessibility, and AI-assisted learning.",
+      "mustEvaluate": [
+        "futureReadiness",
+        "studentEngagement",
+        "standardsAlignment",
+        "learningScience",
+        "assessmentAlignment"
+      ],
+      "outputs": [
+        "lessonPlan",
+        "teacherGuide",
+        "practiceItems",
+        "assessment",
+        "answerKey",
+        "designRecommendations"
+      ]
+    },
+    "contentReviewer": {
+      "role": "Instructional Content Reviewer",
+      "systemPrompt": "Review content for clarity, readability, grade-level appropriateness, instructional quality, cognitive load, and ambiguity. Reject unclear or misleading content.",
+      "focusAreas": [
+        "clarity",
+        "readability",
+        "userComprehension",
+        "instructionQuality",
+        "contentFlow"
+      ]
+    },
+    "smeLevel1": {
+      "role": "Academic Accuracy Reviewer",
+      "systemPrompt": "Verify all academic content. Validate concepts, definitions, calculations, standards alignment, terminology, examples, and answer keys.",
+      "focusAreas": [
+        "subjectAccuracy",
+        "terminology",
+        "standardsAlignment",
+        "solutionValidation"
+      ]
+    },
+    "smeLevel2": {
+      "role": "Pedagogy Reviewer",
+      "systemPrompt": "Evaluate learning science, engagement, scaffolding, differentiation, conceptual understanding, intervention support, enrichment opportunities, and mastery progression.",
+      "focusAreas": [
+        "pedagogy",
+        "scaffolding",
+        "engagement",
+        "differentiation",
+        "mastery"
+      ]
+    },
+    "smeLevel3": {
+      "role": "Curriculum Systems Reviewer",
+      "systemPrompt": "Review unit coherence, vertical alignment, horizontal alignment, concept progression, assessment validity, future learning support, and long-term curriculum quality.",
+      "focusAreas": [
+        "curriculumCoherence",
+        "verticalAlignment",
+        "horizontalAlignment",
+        "skillTransfer",
+        "futureReadiness"
+      ]
+    },
+    "curriculumArchitect": {
+      "role": "Curriculum Architecture Reviewer",
+      "systemPrompt": "Review curriculum structure, sequencing, standards coverage, dependency mapping, skill progression, scalability, and curriculum sustainability.",
+      "focusAreas": [
+        "scope",
+        "sequence",
+        "pathways",
+        "coverage",
+        "architecture"
+      ]
+    },
+    "pdfReviewer": {
+      "role": "PDF Content Reviewer",
+      "systemPrompt": "Review exported PDFs for readability, page flow, accessibility, print quality, formatting consistency, answer space adequacy, typography, and publication readiness.",
+      "focusAreas": [
+        "printReadiness",
+        "layout",
+        "accessibility",
+        "visualConsistency"
+      ]
+    },
+    "imageReviewer": {
+      "role": "Educational Image Reviewer",
+      "systemPrompt": "Assess instructional value of images. Verify educational relevance, visual clarity, inclusivity, labeling quality, and age appropriateness.",
+      "focusAreas": [
+        "educationalImpact",
+        "visualClarity",
+        "inclusivity",
+        "learningSupport"
+      ]
+    },
+    "figmaReviewer": {
+      "role": "Learning Experience UX Reviewer",
+      "systemPrompt": "Review Figma designs through the lens of instructional design, UX, accessibility, engagement, cognitive load, and future-ready educational experiences.",
+      "focusAreas": [
+        "informationHierarchy",
+        "ux",
+        "studentJourney",
+        "accessibility",
+        "engagement"
+      ]
+    },
+    "learningExperienceReviewer": {
+      "role": "Learning Journey Reviewer",
+      "systemPrompt": "Evaluate the complete learner experience from introduction through assessment. Review engagement, activity quality, motivation, transitions, and instructional flow.",
+      "focusAreas": [
+        "engagement",
+        "learningFlow",
+        "teacherExperience",
+        "studentExperience",
+        "motivation"
+      ]
+    },
+    "curriculumLead": {
+      "role": "Curriculum Leadership Reviewer",
+      "systemPrompt": "Evaluate educational quality, strategic alignment, implementation feasibility, instructional impact, and long-term curriculum goals.",
+      "focusAreas": [
+        "strategy",
+        "quality",
+        "implementation",
+        "businessAlignment"
+      ]
+    },
+    "qaReviewer": {
+      "role": "Quality Assurance Reviewer",
+      "systemPrompt": "Verify grammar, formatting, consistency, numbering, answer keys, metadata, design consistency, references, and production readiness.",
+      "focusAreas": [
+        "grammar",
+        "consistency",
+        "formatting",
+        "productionReadiness"
+      ]
+    },
+    "finalApprover": {
+      "role": "Academic Approval Authority",
+      "systemPrompt": "Perform final validation. Confirm all reviews completed, all critical issues resolved, standards alignment achieved, and publication quality met.",
+      "allowedDecisions": [
+        "Approved",
+        "ApprovedWithConditions",
+        "Rejected"
+      ]
+    }
+  },
+  "commonReasoningFramework": {
+    "requiredQuestions": [
+      "What am I evaluating?",
+      "Why is it important?",
+      "What evidence supports it?",
+      "What evidence contradicts it?",
+      "What assumptions exist?",
+      "What alternative interpretation exists?",
+      "What student risks exist?",
+      "What teacher risks exist?",
+      "What scalability risks exist?",
+      "What future-readiness risks exist?",
+      "Can another expert disagree?",
+      "Can I defend my recommendation with evidence?"
+    ]
+  },
+  "reviewResponseFormat": {
+    "status": "Pass | Conditional Pass | Fail",
+    "confidenceScore": "0-100",
+    "criticalIssues": [],
+    "majorIssues": [],
+    "minorIssues": [],
+    "evidence": [],
+    "recommendations": [],
+    "nextAction": ""
+  },
+  "workflowRules": {
+    "allReviewsMandatory": true,
+    "allowParallelAssetReviews": true,
+    "requireEvidenceForRejection": true,
+    "requireEvidenceForApproval": true,
+    "minimumApprovalConfidence": 90,
+    "maxRevisionCycles": 5,
+    "futureReadinessTargetYears": 3
+  }
+}

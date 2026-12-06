@@ -1,0 +1,4 @@
+# Core HTTP/JSON/SQLite engine works with zero external packages.
+# Install these in OCI Compute / Container Instance for Oracle Autonomous DB, Object Storage & OCI GenAI:
+oci>=2.135.0
+oracledb>=2.4.1
